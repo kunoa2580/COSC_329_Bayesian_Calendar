@@ -6,91 +6,84 @@ Individual project report
 
 [Run the planner](../README.md) · [Model and probability tables](MODEL.md) · [Test cases and results](TESTING.md)
 
-## 1. Purpose and outcome
+## 1. Project overview
 
-A student with an exam this afternoon could spend the morning taking a mock exam, reviewing one topic or resting. More study may improve the chance of passing, but it can also increase the pressure the student feels before the exam. The planner makes this trade-off explicit and checks whether the recommended activity fits the student’s calendar.
+The Bayesian Study Planner recommends one action for a student preparing for an exam. It weighs the chance of passing against the risk of high cramming stress, then checks which actions fit the student’s calendar.
 
-Increasing the number of difficult topics from zero to four produced five different recommendations. With two hard topics, light review had the highest expected utility. With four, intensive study won. The tests compare the model’s probabilities, utility scores and decisions with reference calculations. A separate check confirms that each recommended action appears in the calendar after saving.
+In 12 simulated scenarios, the planner selected the expected action every time. One result illustrates why the trade-off matters. In the worked example below, intensive study gave the highest chance of passing, but light review had the highest expected utility.
 
-## 2. From student inputs to a decision
+The interface guides the student through three steps. The student saves an exam date, rates topic difficulty, mastery and stress, then generates a plan for a selected day. The comparison table shows all five scores. The student can inspect the calculation in **Model guide** before saving the recommendation to the local calendar.
 
-### Student profile and preparation time
-
-The student enters an exam start, a planning date and an optional exact study time. For Bayes nets, Inference, Utility and Decision trees, the student rates difficulty as easy or hard and mastery as learning or secure. Secure means being able to solve an exam-style question without help. A student can find a topic hard and still be secure in it.
-
-Two separate ratings from 1 to 5 capture current overall stress and current cramming pressure. A penalty from 1 to 10 expresses how strongly the student wants to avoid high cramming stress by exam time. Separating the penalty from the ratings lets two students with identical estimates make different choices.
+## 2. Model and decision rule
 
 ### Bayesian network
 
-![Four topic states determine the preparation gap. Gap and Action influence Pass and CramStress. Both current stress reports also influence CramStress.](bayes-net.svg)
+![Four topic states determine Gap. Gap and Action influence Pass and CramStress. Both stress ratings also influence CramStress.](bayes-net.svg)
 
-The network has ten variables and ten directed edges. The four topic nodes each combine difficulty and mastery into four states. The two stress reports and the candidate action are also observed during inference. The remaining variables are the unobserved preparation gap and the two binary outcomes, passing and experiencing high cramming stress. The node labelled Utility refers to a course topic. The decision score is calculated separately.
+The network has ten variables. Each of four topic nodes combines difficulty (easy or hard) with mastery (learning or secure). A topic is secure when the student can solve an exam-style question unaided. The node labelled Utility represents a course topic.
 
-The gap summarizes how much preparation the student may still need. Counting hard and secure topics reduces 256 possible topic profiles to 25 combinations of counts. For example, two hard and two secure topics give a 0.46 probability of a substantial gap. Keeping difficulty fixed and increasing mastery to four secure topics lowers it to 0.08. This simplification gives all topics equal weight.
+The four topic states determine the probability of an unobserved preparation gap, either small or substantial. The model uses counts of hard and secure topics, reducing 256 possible profiles to 25 combinations. Two hard and two secure topics give a 0.46 probability of a substantial gap.
 
-Let $T$ be the number of calendar days from the start of preparation to the exam, and $D$ the number remaining on the selected day. The fraction $u=1-D/T$ determines how far preparation has progressed. On exam day, including a zero-day window, $u=1$. The model interpolates between first-day and exam-day probabilities using $u$. This allows time to affect both outcomes while keeping the network at ten nodes.
+The remaining variables are the candidate action, two current stress ratings and two binary outcomes. The model estimates whether the student will pass and whether they will experience high cramming stress by exam time.
 
-For stress ratings $c$ and $r$, the interpolation weight is $m=((c-1)/4+(r-1)/4)/2$. The lowest pair gives zero and the highest pair gives one. This weight interpolates between the low and high stress rows for each date endpoint. A rating of 4 occupies position 0.75 in this calculation. The questionnaire’s upper interval label of 0.8 describes the rating scale only.
+### Probabilities and training
 
-### Parameters and training
+The [conditional probability tables](MODEL.md) were set by hand. No training or external student data were used. The tables assume that delaying study becomes riskier when the gap is substantial, while longer sessions can increase stress.
 
-The [conditional probability tables](MODEL.md) are handcrafted. No training, fitted parameters or external student records were involved. The root distributions are uniform, and each decision conditions on the reported values and one action at a time. The tables encode two assumptions. Unfinished material makes delaying study risky, and long sessions can create pressure even for a prepared student. These assumptions allow rest to be helpful in one situation and stressful in another.
+Two weights adjust the probabilities for the student’s situation.
 
-### Queries and expected utility
+- **Preparation time.** With $D$ days remaining in a preparation period of $T$ days, $u=1-D/T$ interpolates between the first day and exam day. A zero-day period uses $u=1$.
+- **Current stress.** Overall stress $c$ and cramming pressure $r$ are each rated from 1 to 5. Their combined weight $m=(c+r-2)/8$ interpolates between the lowest and highest stress estimates. These ratings affect only the stress outcome.
 
-For each action $a$, pgmpy’s built-in belief propagation algorithm uses a junction tree to compute two marginal probabilities given the student evidence $e$ and the date-specific tables. Both queries sum over the small and substantial gap states. Current stress affects only the stress query in this network.
+### Inference and expected utility
 
-$$
-P(Y=1\mid e,a)=\sum_g P(Y=1\mid g,e,a)P(g\mid e,a)
-$$
-
-Here $Y$ is either Pass or CramStress. Let $P$ and $H$ denote the corresponding binary outcomes. Passing earns 10 points and high cramming stress costs $w$ points, so the utility of a realized outcome is $U(P,H)=10P-wH$. At the default penalty of 8, passing under high stress earns 2 points and failing under high stress earns −8.
+For each action $a$, pgmpy’s built-in `BeliefPropagation` algorithm computes both outcome probabilities given the student evidence $e$. It accounts for uncertainty about the gap by summing over its two possible states. For either outcome $Y$,
 
 $$
-EU(a)=10P(P=1\mid e,a)-wP(H=1\mid e,a)
+P(Y=1\mid e,a)=\sum_g P(Y=1\mid g,e,a)P(g\mid e,a).
 $$
 
-Linearity of expectation allows the two marginals to be used even when the outcomes share a cause. The planner compares unrounded scores and chooses the highest among feasible actions. Exact ties retain the earlier, shorter action.
+Passing earns 10 points. High cramming stress costs $w$ points, where the student chooses a penalty from 1 to 10 (default 8). For binary indicators $B$ (pass) and $H$ (high stress), the utility is $U(B,H)=10B-wH$. Its expectation is
 
-| Action | Time reserved | Intended activity |
-|---|---:|---|
-| Rest day | None | Release the previous study slot and show an all-day reminder. |
-| Retrieval quiz | 30 min | Recall answers and check mistakes. |
-| Light review | 60 min | Review notes and worked examples. |
-| Timed mock exam | 90 min | Practise and grade exam-style questions. |
-| Intensive study | 300 min | Reserve one uninterrupted study block. |
+$$
+EU(a)=10P(B=1\mid e,a)-wP(H=1\mid e,a).
+$$
 
-### Worked decision
+The planner selects the feasible action with the highest unrounded score. An exact tie favours the shorter action.
 
-Consider two hard topics, two secure topics, stress ratings of 3 and 4, two days remaining in a ten-day window and $w=8$. All actions fit. Here $u=0.8$ and $m=0.625$. For review, the date-adjusted passing probabilities are 0.962 for a small gap and 0.564 for a substantial gap. The corresponding high-stress probabilities are 0.35325 and 0.65250.
+### Calendar integration
 
-- Passing probability is $0.54(0.962)+0.46(0.564)=0.778920$.
-- High-stress probability is $0.54(0.35325)+0.46(0.65250)=0.490905$.
-- Expected utility is $10(0.778920)-8(0.490905)=3.861960$.
+A study session must fit before the exam without overlapping another commitment. The planner checks the requested start or searches in half-hour steps within the 09:00–21:00 Vancouver study window. It prioritizes topics still being learned, then difficult topics.
 
-| Action | P(pass) | P(high stress) | Expected utility |
-|---|---:|---:|---:|
-| Rest | 0.636960 | 0.460980 | 2.681760 |
-| Quiz | 0.716600 | 0.431895 | 3.710840 |
-| **Review** | **0.778920** | **0.490905** | **3.861960** |
-| Mock exam | 0.853600 | 0.652395 | 3.316840 |
-| Intensive | 0.933240 | 0.875970 | 2.324640 |
+**Apply to calendar** checks availability again and saves the plan through CalDAV to a local Radicale calendar. Replanning replaces the previous entry for that exam and day. Rest day creates an all-day reminder that leaves the time available.
 
-Review gains 0.06232 in passing probability over the quiz. That gain is worth 0.6232 points. The extra stress costs 0.47208 points, leaving a narrow advantage of 0.15112. Intensive study gives the highest passing probability but its stress cost outweighs the gain.
+## 3. Worked decision
 
-## 3. Scheduling and calendar integration
+Suppose two topics are hard, two are secure, stress ratings are 3 and 4, and two days remain out of ten. All actions fit. With $w=8$, the model gives the following results.
 
-The planner reads events from a local Radicale calendar through CalDAV. Automatic scheduling checks half-hour start times between 09:00 and 21:00 in Vancouver. An exact start restricts the search to that minute. A session must fit continuously, avoid other commitments and finish by the exam start. The scheduler prioritizes a topic still being learned, then a hard topic, then the first topic in display order.
+| Action | Time reserved | P(pass) | P(high stress) | Expected utility |
+|---|---:|---:|---:|---:|
+| Rest day | None | 0.636960 | 0.460980 | 2.681760 |
+| Retrieval quiz | 30 min | 0.716600 | 0.431895 | 3.710840 |
+| **Light review** | **60 min** | **0.778920** | **0.490905** | **3.861960** |
+| Timed mock exam | 90 min | 0.853600 | 0.652395 | 3.316840 |
+| Intensive study | 300 min | 0.933240 | 0.875970 | 2.324640 |
 
-Generating a plan previews the decision. Applying it checks availability again and writes an iCalendar event. A stable identifier for the exam and planning date lets a new plan replace the previous entry. Conditional writes protect against overwriting a changed event. For rest, the planner writes a date-only event marked transparent and skips it in later availability checks. Other commitments and the exam remain intact.
+For light review, $u=0.8$ and $m=0.625$. Weighting the conditional probabilities by the small and substantial gap probabilities gives
 
-## 4. Experiments and results
+- $P(\text{pass})=0.54(0.962)+0.46(0.564)=0.778920$
+- $P(\text{high stress})=0.54(0.35325)+0.46(0.65250)=0.490905$
+- $EU(\text{review})=10(0.778920)-8(0.490905)=3.861960$
 
-### Does difficulty alone change the recommendation?
+Compared with the quiz, review gains 0.6232 points from the higher passing probability and loses 0.47208 points to additional stress. Its net advantage is 0.15112 points.
 
-Each case used exam day in a 14-day preparation window. Bayes nets and Inference were still being learned. Utility and Decision trees were secure. Both stress ratings were 1, the penalty was 8 and all actions fit. Starting with all topics easy, each successive case changed one more topic to hard in display order.
+## 4. Tests and results
 
-The table gives expected utility. Bold marks the highest expected utility in each row.
+### Effect of topic difficulty
+
+Five exam-day cases used a 14-day preparation period, both stress ratings at 1 and a penalty of 8. Bayes nets and Inference were still being learned. Utility and Decision trees were secure. All actions fit. Each case added one hard topic in display order while keeping the other inputs fixed.
+
+Each action column shows expected utility. **Bold** marks the winner.
 
 | Hard topics | P(large gap) | Rest | Quiz | Review | Mock | Intensive |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -100,34 +93,29 @@ The table gives expected utility. Bold marks the highest expected utility in eac
 | 3 | 0.70 | −0.4980 | 1.2740 | 2.1600 | **2.4200** | 2.1100 |
 | 4 | 0.96 | −3.8624 | −1.2688 | 0.2880 | 1.1200 | **1.5120** |
 
-The progression was expected. When all topics are easy, rest already gives a passing probability of 0.8865. With four hard topics, that estimate falls to 0.2768 and resting carries a high stress risk of 0.8288. Under those assumptions, avoiding study no longer protects the student from cramming pressure.
+As expected, more difficult material favoured longer study sessions. With all topics easy, the estimated passing probability after rest was 0.8865. With all four hard, it fell to 0.2768 and the estimated risk of high stress after rest rose to 0.8288. Under these assumptions, resting can increase cramming pressure.
 
-### How closely do the results match the reference calculations?
+### Verification
 
-The [model checks](../tests/verify.py) passed all 25 reference scores above. They also compared both inferred probabilities with the weighted sum over the two gap states for every combination of the two stress ratings and all five actions. All 250 comparisons passed.
+| Check | Acceptance criterion | Result |
+|---|---|---|
+| [Reference scores](../tests/verify.py) | Match the expected utilities above and select the correct winner in each row. | 25/25 scores and 5/5 winners matched |
+| Stress ratings | Compare both inferred probabilities with direct weighted sums for 25 rating pairs and five actions. | 250/250 matched |
+| [Model scenarios](../tests/evidence/decisions.csv) | Recalculate both probabilities and utility for every action, then check the expected winner. | 60/60 calculations and 12/12 winners matched |
+| [Calendar insertion](../tests/evidence/calendar.csv) | Read the calendar after applying each plan and find the expected action. | 5/5 found, including Rest day |
 
-The [reproduction script](../tests/reproduce.py) evaluated 12 scenarios, including changes to mastery, preparation time and the stress penalty. All 60 action calculations passed, and the highest-scoring action matched the expected choice in every scenario. The [decision results](../tests/evidence/decisions.csv) include the inputs and scores for each action. The [test record](TESTING.md) gives the acceptance criteria.
+The [test record](TESTING.md) gives the inputs, numerical tolerances, boundary checks and reproduction commands. The [reproduction script](../tests/reproduce.py) generates both CSV files. The calendar check covers insertion only.
 
-### Did the recommendations reach the calendar?
+## 5. Discussion and improvements
 
-For each of the five difficulty cases, the script applied the plan and read the local calendar. All five expected actions appeared, including Rest day. The [calendar results](../tests/evidence/calendar.csv) record whether each action was found. Scheduling precision was outside the evaluation.
+**Mastery changed the recommendation.** With two hard topics, marking all four secure reduced the probability of a substantial gap from 0.46 to 0.08. The choice changed from review to rest. Because the model counts topics equally, swapping which topics are secure leaves the scores unchanged. Weighting topics by their share of the exam could improve this estimate.
 
-## 5. Discussion
+**Higher stress had a less obvious effect.** Raising both ratings from 1 to 5 in the two-hard case increased review’s high-stress probability from 0.4610 to 0.5626. Review still won, but its lead over the quiz fell from 0.2668 to 0.0204. Showing this margin would help students recognize close decisions.
 
-**Mastery can reverse the choice.** With two hard topics, changing the two remaining learning ratings to secure reduced the probability of a substantial gap from 0.46 to 0.08. The recommendation moved from review to rest. However, swapping which topics are secure while preserving both counts leaves the scores unchanged. Only the suggested focus topic may change. This is a cost of using counts to keep the table small.
+**The stress penalty reflects preference.** In the worked example, reducing the penalty from 8 to 4 made the mock exam the winner with utility 5.92642. Both probability estimates for every action stayed fixed. A sensitivity test could vary the penalty and gap probabilities to identify where recommendations change.
 
-**An increase in stress can leave the decision unchanged.** Raising both ratings from 1 to 5 in the two-hard exam-day case increased the estimated high-stress probability for review from 0.4610 to 0.5626. Review still won, but its lead over the quiz shrank from 0.2668 to 0.0204. Such a small margin gives little reason to insist on review. Displaying the runner-up and score difference would help the student judge whether the choice is sensitive.
+**A winning action can still carry high stress.** In the struggling student case, intensive study ranked first even though the estimated probability of high stress was 0.9705. The utility function allows a gain in passing probability to offset stress. A student who wants a firm limit could instead exclude actions above a chosen risk threshold.
 
-**Preferences and timing have different effects.** In the worked example, lowering the penalty from 8 to 4 changed the winner to a mock exam, with a score of 5.92642. The probabilities stayed fixed. Conversely, moving the decision to the first day of the same preparation window changed review’s passing estimate from 0.77892 to 0.86420 and stress risk from 0.490905 to 0.356525, while review remained the winner. A change in the preferred action alone would miss this effect.
-
-**The best available action can still carry high risk.** In the struggling preset, intensive study wins with expected utility 0.9467 despite an estimated 0.9705375 probability of high stress. The additive utility permits a sufficiently large passing benefit to outweigh stress. A student who considers that risk unacceptable could set a maximum risk threshold. If every option exceeds it, the interface could explain the conflict and invite an earlier planning date.
-
-### Validity and improvements
-
-The tests show that the model reproduces the reference calculations for the simulated cases. The five-case progression partly reflects the chosen parameters. Agreement with those reference scores cannot establish predictive accuracy or a causal benefit from studying.
-
-A follow-up evaluation could collect consenting students’ ratings, chosen actions, exam outcomes and later stress reports. Split by student to keep one person’s repeated observations together. Compare the two predicted probabilities against observed frequencies and a constant base-rate predictor using the Brier score for each outcome. Sparse combinations could use smoothed estimates. Observational comparisons would need to account for students selecting their own actions.
-
-A second experiment could vary the gap probabilities and stress penalty around their current values and count how often the winner changes. Comparing a topic-weighted model against the current equal-weight model on held-out students would test whether extra complexity helps. Finally, repeated mastery checks after each session could support multi-day planning. The current planner makes one decision at a time and relies on the student to update the evidence.
+**The predictions still need validation.** The tests establish agreement with the handcrafted tables on simulated inputs. Real predictive accuracy remains unknown. A follow-up study could collect consenting students’ ratings, actions, exam outcomes and later stress reports. Keep each student in only one of the training and evaluation groups. For each outcome, compare the model with a baseline that always predicts the training group’s outcome frequency. A lower mean squared probability error (Brier score) on the evaluation group would indicate better predictions.
 
 [Project sources and AI disclosure](AI-USAGE.md)
