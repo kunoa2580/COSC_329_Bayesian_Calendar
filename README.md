@@ -18,11 +18,11 @@ bash Start.command
 
 The launcher builds `.venv` and installs [requirements.txt](requirements.txt). It starts Radicale on port 5233 and opens [the planner](http://127.0.0.1:8787) on port 8787. Open that address manually if needed. Leave the terminal running. Ctrl+C stops both services and discards this session’s calendar.
 
-For a manual setup, run the following from the same directory. The pandas constraint matches the major version used for testing.
+For a manual setup, run the following from the same directory.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt "pandas<3"
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python run.py
 ```
 
@@ -30,7 +30,7 @@ On Windows, use PowerShell with Python 3.11 installed. These are equivalent setu
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt "pandas<3" tzdata
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe run.py
 ```
 
@@ -70,8 +70,9 @@ Stop the planner first. Keep Python assertions enabled.
 
 ```bash
 bash Start.command --check
-.venv/bin/python model.py
 .venv/bin/python reproduce.py
 ```
 
-With a manual installation, use the virtual environment’s Python to run `run.py --check`, `model.py` and `reproduce.py`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
+With a manual installation, use the virtual environment’s Python to run `run.py --check` and `reproduce.py`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
+
+To see the five difficulty examples without starting a calendar, run `python model.py` in the virtual environment.

@@ -7,6 +7,7 @@ let calendarVisit = 0;
 let exam = null;
 let plan = null;
 let revision = 0;
+const pages = ["exam","mastery","decision","calendar","guide"];
 let page = "exam";
 let lastStep = "exam";
 
@@ -27,7 +28,7 @@ function clearPlan() {
 }
 async function navigate() {
     let next = location.hash.slice(1);
-    if (!["exam","mastery","decision","calendar","guide"].includes(next)) next = "exam";
+    if (!pages.includes(next)) next = "exam";
     if (["exam","mastery","decision"].includes(page)) lastStep = page;
     if (next === "calendar") el("returnLink").href = "#" + lastStep;
     if (next === "guide") {
@@ -56,7 +57,7 @@ async function navigate() {
         }
     }
     status("");
-    for (const step of ["exam","mastery","decision","calendar","guide"]) el(step+"Page").hidden = step !== page;
+    for (const step of pages) el(step+"Page").hidden = step !== page;
     el(page+"Page").querySelector("h1").focus();
     if (page === "calendar") {
         try {
@@ -80,8 +81,6 @@ async function navigate() {
         }
     }
 }
-// Public event times already include the Vancouver offset. Use date-only UTC
-// arithmetic for week navigation so a daylight-saving change never skips a date.
 function shiftDay(day, count) {
     const date = new Date(day+"T12:00Z");
     date.setUTCDate(date.getUTCDate()+count);
@@ -108,7 +107,6 @@ function eventsOn(day) {
         if (day < first || day > last) continue;
         const top = day === first ? minuteOfDay(event.start) : 0;
         let bottom = day === last ? minuteOfDay(event.end) : 1440;
-        // The repeated hour in autumn can end at an earlier wall-clock minute.
         if (first === last && bottom <= top && Date.parse(event.end) > Date.parse(event.start)) {
             bottom = Math.min(1440,top + (Date.parse(event.end)-Date.parse(event.start))/60000);
         }
@@ -116,7 +114,6 @@ function eventsOn(day) {
     }
     return slots.sort((a,b) => a.top-b.top || b.bottom-a.bottom);
 }
-// Concurrent events get distinct horizontal lanes; unrelated events use the full column.
 function assignLanes(slots) {
     let group = [], ends = [], groupEnd = 0;
     for (const slot of slots) {
@@ -133,7 +130,6 @@ function assignLanes(slots) {
     for (const item of group) item.width = ends.length;
 }
 function showWeek(focus) {
-    if (!calendarState) return;
     calendarFocus = focus;
     const weekday = new Date(focus+"T12:00Z").getUTCDay();
     const monday = shiftDay(focus,-((weekday+6)%7));
@@ -189,7 +185,7 @@ function showWeek(focus) {
     const scroller = el("weekScroll");
     const index = days.indexOf(focus);
     scroller.scrollLeft = Math.max(0, columns[index].offsetLeft - grid.offsetLeft - ruler.offsetWidth);
-    const recommended = plan && plan.rows[plan.best];
+    const recommended = plan?.rows[plan.best];
     const booked = recommended && slots[index].find(slot => slot.event.kind === "study" && slot.event.start === recommended.start);
     const first = booked || slots[index][0] || all[0];
     const hourHeight = columns[index].offsetHeight/(endHour-startHour);
@@ -247,8 +243,7 @@ handle("examForm","submit",async () => {
     let state = await api("state");
     const today = state.now.slice(0,10);
     const examDate = start.slice(0,10);
-    // UTC midnights measure the difference between Vancouver calendar dates even across DST.
-    const days = (Date.parse(examDate+"T00:00Z") - Date.parse(today+"T00:00Z")) / 86400000;
+    const days = (Date.parse(examDate) - Date.parse(today)) / 86400000;
     if (days < 0) throw Error("Choose an upcoming exam.");
     const matches = state.events.filter(event => event.kind === "exam" && event.start.slice(0,16) === start);
     if (matches.length > 1) throw Error("Multiple calendar exams have this start time. Choose a unique exam time.");
@@ -268,7 +263,7 @@ handle("examForm","submit",async () => {
     if (start !== el("examStart").value || page !== "exam") return;
     exam = item;
     el("day").min=today;
-    el("day").max=start.slice(0,10);
+    el("day").max=examDate;
     if (!el("day").value || el("day").value < today || el("day").value > el("day").max) el("day").value=today;
     const hours = Math.floor(secondsLeft / 3600);
     el("countdown").textContent = "Time until exam · "+Math.floor(hours/24)+"d "+hours%24+"h "+Math.floor(secondsLeft%3600/60)+"m";
@@ -292,16 +287,21 @@ handle("apply","click",async () => {
 for (let n=1;n<=10;n++) el("cost").add(new Option(n + (n === 1 ? " point" : " points"), n));
 el("cost").value = "8";
 el("preset").addEventListener("change", () => {
+    const preset = el("preset").value;
+    if (preset === "custom") return;
     const cases = [
-        [[0,0,0,0],[0,0,1,1],1,1], [[1,0,0,0],[0,0,1,1],1,1],
-        [[1,1,0,0],[0,0,1,1],1,1], [[1,1,1,0],[0,0,1,1],1,1],
-        [[1,1,1,1],[0,0,1,1],1,1], [[1,1,1,1],[0,0,0,0],4,5],
-        [[0,0,0,0],[1,1,1,1],3,1]
+        [0, 2, 1, 1], [1, 2, 1, 1], [2, 2, 1, 1],
+        [3, 2, 1, 1], [4, 2, 1, 1],
+        [4, 0, 4, 5], [0, 4, 3, 1]
     ];
-    const c = cases[el("preset").value];
-    if (!c) return;
-    for (let i=0;i<c[0].length;i++) { el("h"+i).value=c[0][i]; el("m"+i).value=c[1][i]; }
-    el("stress").value=c[2]; el("cram").value=c[3]; el("cost").value=8;
+    const [hardCount, secureCount, stress, cram] = cases[preset];
+    for (let i = 0; i < 4; i++) {
+        el("h"+i).value = Number(i < hardCount);
+        el("m"+i).value = Number(i >= 4 - secureCount);
+    }
+    el("stress").value = stress;
+    el("cram").value = cram;
+    el("cost").value = 8;
     clearPlan();
 });
 sessionStorage.removeItem("studyPlan");

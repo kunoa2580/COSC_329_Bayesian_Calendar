@@ -1,3 +1,5 @@
 pgmpy==1.0.0
 Radicale==3.5.4
 icalendar==6.3.1
+pandas==2.2.3
+tzdata
