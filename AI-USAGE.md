@@ -19,7 +19,13 @@ The direct package versions are in [requirements.txt](requirements.txt).
 
 ## AI disclosure
 
-OpenAI ChatGPT assisted with drafting the application, conditional probability tables, interface, demonstration cases and model documentation, as recorded in the original project README on November 25, 2026.
+**Bayesian model.** I designed the final Bayesian network in [model.py](model.py) and selected the conditional probability table (CPT) values by hand. The November 25 README credited ChatGPT with assistance drafting CPTs. Codex later simplified the Python implementation while preserving the network structure and probability values.
+
+**Backend.** OpenAI ChatGPT generated the code in [server.py](server.py) and [calendar_api.py](calendar_api.py). This code hosts the web application, connects the model to the interface and communicates with the local calendar through CalDAV to read and save events.
+
+**Model documentation.** I used ChatGPT to help organize and format [MODEL.md](MODEL.md) in Markdown using the supplied model and probability tables. ChatGPT also helped document how the application communicates with the calendar API.
+
+ChatGPT assisted with the interface and demonstration cases.
 
 On December 6, 2026, OpenAI ChatGPT with Codex assisted with preparing the final submission from the Final Rest Day release and the grading rubric. This included drafting the README, report, discussion and test documentation, writing the supplementary reproduction script, running the original checks and generating the two CSV result tables. The proposed improvements in the discussion have not been implemented or evaluated.
 
