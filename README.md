@@ -6,32 +6,16 @@ The planner uses a Bayesian network to estimate the chance of passing and the ri
 
 [Project report](documentation/REPORT.md) · [Model guide](documentation/MODEL.md) · [Test record](documentation/TESTING.md) · [Sources and AI assistance](documentation/AI-USAGE.md)
 
-## Grading rubric and project files
+## Weekly plan and submission files
 
-| File | Path from repository root, URL, or section |
-|---|---|
-| **Documentation (5)** | |
-| README.md | [Project and bug status](#project-and-bug-status), [Original weekly plan and final project](#original-weekly-plan-and-final-project), [Project layout and file requirements](#project-layout-and-file-requirements) |
-| **Features Completed (30)** | |
-| README.md | [Demonstrate a decision and the rest-day fix](#demonstrate-a-decision-and-the-rest-day-fix) |
-| bayesian.py | [model/bayesian.py](model/bayesian.py) |
-| planning.py | [model/planning.py](model/planning.py) |
-| calendar_api.py | [backend/calendar_api.py](backend/calendar_api.py) |
-| **Features Working and Tested (10)** | |
-| TESTING.md | [documentation/TESTING.md](documentation/TESTING.md) |
-| verify.py | [tests/verify.py](tests/verify.py) |
-| reproduce.py | [tests/reproduce.py](tests/reproduce.py) |
-| decisions.csv | [tests/evidence/decisions.csv](tests/evidence/decisions.csv) |
-| calendar.csv | [tests/evidence/calendar.csv](tests/evidence/calendar.csv) |
-| **Code Link/Testable (5)** | |
-| Docker branch | [https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker) |
-| README.md | [Run with Docker Desktop](#run-with-docker-desktop) |
-| TESTING.md | [documentation/TESTING.md · Reproduce with Docker](documentation/TESTING.md#reproduce-with-docker) |
-| **Report Overall (10)** | |
-| REPORT.md | [documentation/REPORT.md](documentation/REPORT.md) |
-| MODEL.md | [documentation/MODEL.md · Probability tables](documentation/MODEL.md#2-probability-tables) |
-| **Report Discussion (10)** | |
-| REPORT.md | [documentation/REPORT.md · Discussion and improvements](documentation/REPORT.md#5-discussion-and-improvements) |
+| Week | Original milestone | Final project | Files location |
+|---|---|---|---|
+| 8 | Set up Python, libraries, and the Google Calendar API. | Added Python and Docker setup. The local calendar uses Radicale. | [README.md#run-with-docker-desktop](#run-with-docker-desktop)<br>[run.py](run.py), [requirements.txt](requirements.txt)<br>[Dockerfile](Dockerfile), [compose.yaml](compose.yaml) |
+| 9 | Design the Bayesian network and define its CPTs. | Designed a ten-variable network and set its conditional probabilities by hand. | [model/bayesian.py](model/bayesian.py)<br>[documentation/MODEL.md](documentation/MODEL.md)<br>[documentation/bayes-net.svg](documentation/bayes-net.svg) |
+| 10 | Implement inference and test student scenarios. | Used pgmpy belief propagation and checked 12 simulated scenarios. | [documentation/TESTING.md](documentation/TESTING.md)<br>[tests/verify.py](tests/verify.py), [tests/reproduce.py](tests/reproduce.py)<br>[tests/evidence/decisions.csv](tests/evidence/decisions.csv) |
+| 11 | Define three scheduling actions and calculate expected utility. | Expanded to five actions. The model scores each action, and the planner chooses the highest-scoring one that fits. | [model/bayesian.py](model/bayesian.py), [model/planning.py](model/planning.py)<br>[frontend/model-guide.html](frontend/model-guide.html) |
+| 12 | Connect scheduling to Google Calendar and test the system. | Connected the planner to Radicale through CalDAV. The insertion tests found all five expected actions. | [backend/server.py](backend/server.py), [backend/calendar_api.py](backend/calendar_api.py)<br>[frontend/index.html](frontend/index.html), [frontend/ui.js](frontend/ui.js), [frontend/style.css](frontend/style.css)<br>[tests/evidence/calendar.csv](tests/evidence/calendar.csv)<br>[.github/workflows/docker.yml](.github/workflows/docker.yml) |
+| 13 | Finish the report and prepare and give the presentation. | Wrote the report and prepared a walkthrough for the presentation. | [documentation/REPORT.md](documentation/REPORT.md)<br>[documentation/REPORT.md#5-discussion-and-improvements](documentation/REPORT.md#5-discussion-and-improvements)<br>[README.md#sample-walkthrough](#sample-walkthrough)<br>[documentation/AI-USAGE.md](documentation/AI-USAGE.md) |
 
 ## Open the Docker branch in VS Code
 
@@ -87,7 +71,7 @@ py -3.11 -m venv .venv
 
 The planner opens at `http://127.0.0.1:8787` and uses Vancouver time. No API key, calendar account, or dataset is required.
 
-## Demonstrate a decision and the rest-day fix
+## Sample Walkthrough
 
 1. Save an exam 14 days from today at 17:00 Vancouver time. Choose exam day for planning and leave **Study start** blank.
 2. Load **Two hard** and generate a plan. Light review wins with expected utility **3.8880**. Open **Model guide** to see how the score was calculated.
@@ -98,18 +82,9 @@ The planner opens at `http://127.0.0.1:8787` and uses Vancouver time. No API key
 
 The model passed the reference checks and all 60 action calculations across 12 scenarios. The calendar tests found all five expected actions, including Rest day. [Test record](documentation/TESTING.md)
 
-The planner recommends one action for the selected day. Saved events survive a browser refresh while the server runs. Stopping the server clears the temporary calendar.
+The planner only recommends one action at a time for the selected day. Saved events survive a browser refresh while the server runs. Stopping the server clears the temporary calendar.
 
-## Original weekly plan and final project
-
-| Week | Original milestone | Final project |
-|---|---|---|
-| 8 | Set up Python, libraries, and the Google Calendar API. | Added Python and Docker setup. The final project uses Radicale via CalDAV. [Setup](#run-with-docker-desktop) |
-| 9 | Design the Bayesian network and define its CPTs. | Designed a ten-variable network and set its conditional probabilities by hand. [Model guide](documentation/MODEL.md) |
-| 10 | Implement inference and test different student scenarios. | Implemented pgmpy belief propagation and tested 12 simulated student scenarios. [Test record](documentation/TESTING.md#model-scenarios) |
-| 11 | Define three scheduling actions and calculate their expected utilities. | Expanded to five actions and ranked them by expected utility. [Actions and utility](documentation/MODEL.md#4-actions-and-utility) |
-| 12 | Connect scheduling to Google Calendar and test the complete system. | Connected scheduling to Radicale through CalDAV. All five expected actions appeared in the local calendar after saving. [Calendar insertion tests](documentation/TESTING.md#calendar-insertion) |
-| 13 | Finish the report and prepare and give the presentation. | [Report](documentation/REPORT.md) and [presentation walkthrough](#demonstrate-a-decision-and-the-rest-day-fix) |
+No bugs are noticed at this point.
 
 ## Project layout and file requirements
 
@@ -122,14 +97,3 @@ The planner recommends one action for the selected day. Saved events survive a b
 | [Dockerfile](Dockerfile), [compose.yaml](compose.yaml) | Container build and local port configuration. |
 | [tests/](tests/), [Docker workflow](.github/workflows/docker.yml) | Model checks, calendar insertion checks, and CSV reproduction. |
 | [documentation/](documentation/) | Report, model guide and diagram, test criteria, and AI disclosure. |
-
-## Run the checks directly with Python
-
-Keep Python assertions enabled. Stop any running planner before reproducing the CSVs.
-
-```bash
-bash scripts/Start.command --check
-.venv/bin/python -m tests.reproduce
-```
-
-If you installed manually, use your virtual environment’s Python to run `run.py --check` and `-m tests.reproduce`. The reproduction script writes both CSVs to `reproduced/`.

@@ -83,4 +83,4 @@ All five cases passed. The CSV records `True` for each match. A missing action p
 
 ## Manual interface check
 
-Follow the [README demonstration](../README.md#demonstrate-a-decision-and-the-rest-day-fix). Compare the winning row with the calculation in **Model guide**, allowing for display rounding. Select **Apply to calendar** and confirm that the recommended action appears in **Local calendar**.
+Follow the [sample walkthrough](../README.md#sample-walkthrough). Compare the winning row with the calculation in **Model guide**, allowing for display rounding. Select **Apply to calendar** and confirm that the recommended action appears in **Local calendar**.
