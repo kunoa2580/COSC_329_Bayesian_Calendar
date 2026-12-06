@@ -10,7 +10,7 @@ Individual project report
 
 A student with an exam this afternoon could spend the morning taking a mock exam, reviewing one topic or resting. More study may improve the chance of passing, but it can also increase the pressure the student feels before the exam. The planner makes this trade-off explicit and checks whether the recommended activity fits the student’s calendar.
 
-In a controlled experiment, increasing the number of difficult topics from zero to four produced five different recommendations. With two difficult topics, the planner selected a one-hour review. With four, it selected five hours of study. When only an hour remained before the exam, the same four-topic case returned to light review. The calendar tests confirmed each change by reading back the saved event.
+Increasing the number of difficult topics from zero to four produced five different recommendations. With two hard topics, light review had the highest expected utility. With four, intensive study won. The tests compare the model’s probabilities, utility scores and decisions with reference calculations. A separate check confirms that each recommended action appears in the calendar after saving.
 
 ## 2. From student inputs to a decision
 
@@ -88,9 +88,9 @@ Generating a plan previews the decision. Applying it checks availability again a
 
 ### Does difficulty alone change the recommendation?
 
-The exam was scheduled at 17:00 on the final day of a 14-day window. Bayes nets and Inference were still being learned. Utility and Decision trees were secure. Both stress ratings were 1, the penalty was 8 and all actions fit. Starting with all topics easy, each successive case changed one more topic to hard in display order.
+Each case used exam day in a 14-day preparation window. Bayes nets and Inference were still being learned. Utility and Decision trees were secure. Both stress ratings were 1, the penalty was 8 and all actions fit. Starting with all topics easy, each successive case changed one more topic to hard in display order.
 
-The table gives expected utility. Bold marks the action selected and saved in each row.
+The table gives expected utility. Bold marks the highest expected utility in each row.
 
 | Hard topics | P(large gap) | Rest | Quiz | Review | Mock | Intensive |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -102,22 +102,15 @@ The table gives expected utility. Bold marks the action selected and saved in ea
 
 The progression was expected. When all topics are easy, rest already gives a passing probability of 0.8865. With four hard topics, that estimate falls to 0.2768 and resting carries a high stress risk of 0.8288. Under those assumptions, avoiding study no longer protects the student from cramming pressure.
 
-### What changes when the calendar becomes tight?
+### How closely do the results match the reference calculations?
 
-The four-hard case was repeated with different start constraints. The Bayesian scores stayed fixed. Each row below comes from a [calendar readback](evidence/calendar.csv).
+The [model checks](verify.py) passed all 25 reference scores above. They also compared both inferred probabilities with the weighted sum over the two gap states for every combination of the two stress ratings and all five actions. All 250 comparisons passed.
 
-| Requested start | Saved plan | Explanation |
-|---|---|---|
-| Automatic | Intensive, 09:00–14:00 | The highest-scoring action fits. |
-| 16:00 | Review, 16:00–17:00 | Review beats the shorter feasible choices. |
-| 16:30 | Quiz, 16:30–17:00 | Only the quiz and rest fit. |
-| 16:45 | All-day rest, zero minutes reserved | No timed action fits. |
+The [reproduction script](reproduce.py) evaluated 12 scenarios, including changes to mastery, preparation time and the stress penalty. All 60 action calculations passed, and the highest-scoring action matched the expected choice in every scenario. The [decision results](evidence/decisions.csv) include the inputs and scores for each action. The [test record](TESTING.md) gives the acceptance criteria.
 
-Across all eight writes, the calendar contained exactly two entries, the exam and one plan. The plan kept its identifier. At 16:45, rest had the lowest score in the entire row. This explains why a rest day may appear even for a struggling student. The user can try an earlier start before applying it.
+### Did the recommendations reach the calendar?
 
-### Verification
-
-The [original checks](verify.py) passed, including all 25 reference scores, the two marginal calculations across 25 stress pairs, invalid time inputs, conflict handling and the rest-day regression. A [separate reproduction script](reproduce.py) produced [60 action rows](evidence/decisions.csv) across 12 scenarios and verified eight calendar updates. The [test record](TESTING.md) specifies the criteria and distinguishes automated checks from the manual interface walkthrough.
+For each of the five difficulty cases, the script applied the plan and read the local calendar. All five expected actions appeared, including Rest day. The [calendar results](evidence/calendar.csv) record whether each action was found. Scheduling precision was outside the evaluation.
 
 ## 5. Discussion
 
@@ -131,7 +124,7 @@ The [original checks](verify.py) passed, including all 25 reference scores, the 
 
 ### Validity and improvements
 
-The tests establish that the implementation follows the specified tables and scheduling rules. The five-case progression partly reflects the chosen parameters. Agreement with those reference scores cannot establish predictive accuracy or a causal benefit from studying.
+The tests show that the model reproduces the reference calculations for the simulated cases. The five-case progression partly reflects the chosen parameters. Agreement with those reference scores cannot establish predictive accuracy or a causal benefit from studying.
 
 A follow-up evaluation could collect consenting students’ ratings, chosen actions, exam outcomes and later stress reports. Split by student to keep one person’s repeated observations together. Compare the two predicted probabilities against observed frequencies and a constant base-rate predictor using the Brier score for each outcome. Sparse combinations could use smoothed estimates. Observational comparisons would need to account for students selecting their own actions.
 

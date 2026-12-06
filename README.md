@@ -38,17 +38,16 @@ No API key, personal calendar account or external dataset is required. If startu
 
 ## Demonstrate a decision and the rest-day fix
 
-1. Save an exam **14 days from today at 17:00**. Select the exam date as the planning day. Leave the exact start empty and use a fresh calendar.
-2. Load **Two hard** and select **Generate study plan**. The recommendation is light review of Bayes nets, 09:00–10:00, with expected utility 3.8880. Open **Model guide** to inspect the calculation.
-3. Choose **Apply to calendar** and open **Local calendar**. Check the review and exam entries.
-4. Return to **Current Topic Mastery**, load **All easy**, and generate and apply the new plan. The hourly review disappears. Rest appears above the grid, the hour is available again, and the exam stays in place.
-5. Try **Four hard**. Automatic scheduling gives five hours of study. With an exact start of 16:00, one hour of review fits. At 16:45, only rest fits. Use the comparison table to distinguish an unavailable action from a low score.
+1. Save an exam 14 days from today, late enough for all five actions to fit. Choose exam day for planning and leave the study start blank.
+2. Load **Two hard** and generate a plan. Light review wins with expected utility **3.8880**. Open **Model guide** to inspect the probabilities and calculation.
+3. Change to **Four hard**. Intensive study now has the highest expected utility. Compare the passing and stress estimates with the previous case.
+4. Load **All easy** and generate again. Rest day wins. Choose **Apply to calendar** and confirm that **Rest day** appears in **Local calendar**.
 
 ## Project and bug status
 
-The individual project implements the four concept ratings, Bayesian inference, five-action comparison, calendar availability check, booking and replanning. The original checks passed. The additional reproduction run checked 60 action calculations and read back eight calendar updates. See [test coverage](TESTING.md) for what was exercised automatically and what to inspect in the browser.
+The planner collects difficulty and mastery ratings for four topics, runs Bayesian inference, ranks five actions by expected utility and saves the selected action. The [model tests](TESTING.md) passed, including 25 reference scores, the stress rating grid and 60 action calculations across 12 scenarios.
 
-The rest-day scheduling issue is resolved in the supplied release. The tests confirm that rest replaces the previous timed entry and leaves the day available. No assertion failed in the recorded runs. Browser layout and operating-system-specific installation remain manual checks.
+The Rest Day fix is included. All five expected actions appeared in the local calendar when applied. This check covers saving the recommendation only. Exact times, durations, event replacement and conflict handling are outside its scope.
 
 The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again. Replanning a timed session that has already started is blocked. Automatic scheduling recomputes availability on apply, so check the saved result if the calendar changed after preview. The probabilities are illustrative estimates.
 
@@ -62,17 +61,17 @@ The application plans one day per exam at a time. It checks only its temporary l
 | Choose a feasible session and topic | [planning.py](planning.py) checks intervals, ranks feasible actions and selects a focus topic. |
 | Save or revise a plan | [server.py](server.py) validates requests and distinguishes preview from apply. [calendar_api.py](calendar_api.py) reads and writes CalDAV events, including transparent rest days. |
 | Launch locally | [Start.command](Start.command), [requirements.txt](requirements.txt) and [run.py](run.py) set up dependencies and start both services. |
-| Verify and reproduce | [verify.py](verify.py) contains the original assertions. [reproduce.py](reproduce.py) regenerates the submitted [decision](evidence/decisions.csv) and [calendar](evidence/calendar.csv) tables. |
+| Verify and reproduce | [verify.py](verify.py) checks the Bayesian model and utility calculations. [reproduce.py](reproduce.py) regenerates the submitted [decision](evidence/decisions.csv) and [calendar](evidence/calendar.csv) tables. |
 
 ## Run the checks
 
-Stop the planner first. Keep Python assertions enabled.
+Keep Python assertions enabled. Only the reproduction command needs the local planner stopped.
 
 ```bash
 bash Start.command --check
 .venv/bin/python reproduce.py
 ```
 
-With a manual installation, use the virtual environment’s Python to run `run.py --check` and `reproduce.py`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
+With a manual installation, use the virtual environment’s Python to run `run.py --check` and `reproduce.py`. The first command checks only the model. The last command checks the model scenarios and calendar insertions, then writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
 
 To see the five difficulty examples without starting a calendar, run `python model.py` in the virtual environment.
