@@ -2,9 +2,36 @@
 
 Lucas Liu, COSC 329 Learning Analytics, Winter 2026 Term 1
 
-Given an exam date, a student’s topic ratings and a free time window, the planner recommends one action for the selected day. It compares five actions by their expected benefit according to the calculated expected utility value from the probability of passing the exam and their risk of high cramming stress. The student can inspect the calculation before saving the recommendation to a local calendar.
+The planner uses a Bayesian network to estimate the chance of passing and the risk of high cramming stress for five actions. It recommends the action with the highest expected utility that fits the calendar. You can inspect the calculation before saving the plan.
 
-**Check the [project report](documentation/REPORT.md)** for the design, results and discussion. The [model guide](documentation/MODEL.md) gives every handcrafted probability table. The [test record](documentation/TESTING.md) lists the inputs, acceptance criteria and results. [Sources and AI assistance](documentation/AI-USAGE.md) documents AI usage in this project.
+[Project report](documentation/REPORT.md) · [Model guide](documentation/MODEL.md) · [Test record](documentation/TESTING.md) · [Sources and AI assistance](documentation/AI-USAGE.md)
+
+## Grading rubric and project files
+
+| File | Path from repository root, URL, or section |
+|---|---|
+| **Documentation (5)** | |
+| README.md | [Project and bug status](#project-and-bug-status), [Original weekly plan and final project](#original-weekly-plan-and-final-project), [Project layout and file requirements](#project-layout-and-file-requirements) |
+| **Features Completed (30)** | |
+| README.md | [Demonstrate a decision and the rest-day fix](#demonstrate-a-decision-and-the-rest-day-fix) |
+| bayesian.py | [model/bayesian.py](model/bayesian.py) |
+| planning.py | [model/planning.py](model/planning.py) |
+| calendar_api.py | [backend/calendar_api.py](backend/calendar_api.py) |
+| **Features Working and Tested (10)** | |
+| TESTING.md | [documentation/TESTING.md](documentation/TESTING.md) |
+| verify.py | [tests/verify.py](tests/verify.py) |
+| reproduce.py | [tests/reproduce.py](tests/reproduce.py) |
+| decisions.csv | [tests/evidence/decisions.csv](tests/evidence/decisions.csv) |
+| calendar.csv | [tests/evidence/calendar.csv](tests/evidence/calendar.csv) |
+| **Code Link/Testable (5)** | |
+| Docker branch | [https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker) |
+| README.md | [Run with Docker Desktop](#run-with-docker-desktop) |
+| TESTING.md | [documentation/TESTING.md · Reproduce with Docker](documentation/TESTING.md#reproduce-with-docker) |
+| **Report Overall (10)** | |
+| REPORT.md | [documentation/REPORT.md](documentation/REPORT.md) |
+| MODEL.md | [documentation/MODEL.md · Probability tables](documentation/MODEL.md#2-probability-tables) |
+| **Report Discussion (10)** | |
+| REPORT.md | [documentation/REPORT.md · Discussion and improvements](documentation/REPORT.md#5-discussion-and-improvements) |
 
 ## Open the Docker branch in VS Code
 
@@ -17,24 +44,22 @@ code --new-window StudyPlanner-Docker
 
 ## Run with Docker Desktop
 
-Start Docker Desktop in Linux container mode. Open a terminal and run the following command in the folder containing `compose.yaml`.
+Start Docker Desktop in Linux container mode. From the folder containing `compose.yaml`, run
 
 ```sh
 docker compose up --build
 ```
 
-Wait for “Study Planner is ready” and open [http://127.0.0.1:8787](http://127.0.0.1:8787) to try out this Study Planner.
+When you see “Study Planner is ready,” open [http://127.0.0.1:8787](http://127.0.0.1:8787).
 
 - **Stop** with Ctrl+C. Run `docker compose down` to remove the stopped container and its network.
 - **Start again** with `docker compose up`. Include `--build` after changing code or dependencies.
-- **Test the model** with `docker compose run --rm planner python run.py --check`. This runs without starting a calendar.
-- **Reproduce the report** with `docker compose run --rm planner python -m tests.reproduce`.
-
-Continue with the [demonstration](#demonstrate-a-decision-and-the-rest-day-fix) below.
+- **Test the model** with `docker compose run --rm planner python run.py --check`.
+- **Regenerate the test results** with `docker compose run --rm planner python -m tests.reproduce`.
 
 ## Run directly with Python
 
-Use the [Docker branch](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker) or extract its ZIP. Open a terminal in the directory containing `run.py`. Use a writable folder, Python 3 with virtual environment support, a browser and internet access for the first package installation. Python 3.11 is recommended. The recorded tests used Python 3.12 on Linux.
+From the `docker` checkout or its extracted ZIP, open a terminal in the folder containing `run.py`. Use Python 3.11 or 3.12 with virtual environment support and internet access for the first install.
 
 On macOS or Linux with Bash, run
 
@@ -42,7 +67,7 @@ On macOS or Linux with Bash, run
 bash scripts/Start.command
 ```
 
-The launcher builds `.venv` and installs [requirements.txt](requirements.txt). It starts Radicale on port 5233 and opens [the planner](http://127.0.0.1:8787) on port 8787.
+The launcher creates `.venv`, installs the dependencies, and opens the planner.
 
 For a manual setup, run the following from the same directory.
 
@@ -52,7 +77,7 @@ python3 -m venv .venv
 .venv/bin/python run.py
 ```
 
-On Windows, use PowerShell with Python 3.11 installed. These are equivalent setup commands for the supplied Python files.
+On Windows, run these commands in PowerShell with Python 3.11 installed.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -60,49 +85,51 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe run.py
 ```
 
-No API key, personal calendar account or external dataset is required. Time zone is set default to Vancouver.
+The planner opens at `http://127.0.0.1:8787` and uses Vancouver time. No API key, calendar account, or dataset is required.
 
 ## Demonstrate a decision and the rest-day fix
 
-1. Save an exam 14 days from today, late enough for all five actions to fit. Choose exam day for planning and leave the study start blank.
-2. Load **Two hard** and generate a plan. Light review wins with expected utility **3.8880**. Open **Model guide** to inspect the probabilities and calculation.
-3. Change to **Four hard**. Intensive study now has the highest expected utility. Compare the passing and stress estimates with the previous case.
-4. Load **All easy** and generate again. Rest day wins. Choose **Apply to calendar** and confirm that **Rest day** appears in **Local calendar**.
+1. Save an exam 14 days from today at 17:00 Vancouver time. Choose exam day for planning and leave **Study start** blank.
+2. Load **Two hard** and generate a plan. Light review wins with expected utility **3.8880**. Open **Model guide** to see how the score was calculated.
+3. Generate a plan with **One hard**, **Three hard**, and **Four hard**. The winners are retrieval quiz, timed mock exam, and intensive study, respectively.
+4. Load **All easy** and generate a plan. Select **Apply to calendar**, then check that **Rest day** appears in **Local calendar**.
 
 ## Project and bug status
 
-The planner collects difficulty and mastery ratings for four topics, runs Bayesian inference, ranks five actions by expected utility and saves the selected action. The [model tests](documentation/TESTING.md) passed, including 25 reference scores, the stress rating grid and 60 action calculations across 12 scenarios.
+The model passed the reference checks and all 60 action calculations across 12 scenarios. The calendar tests found all five expected actions, including Rest day. [Test record](documentation/TESTING.md)
 
-All five expected actions appeared in the local calendar when applied.
+The planner recommends one action for the selected day. Saved events survive a browser refresh while the server runs. Stopping the server clears the temporary calendar.
 
-The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again.
+## Original weekly plan and final project
+
+| Week | Original milestone | Final project |
+|---|---|---|
+| 8 | Set up Python, libraries, and the Google Calendar API. | Added Python and Docker setup. The final project uses Radicale via CalDAV. [Setup](#run-with-docker-desktop) |
+| 9 | Design the Bayesian network and define its CPTs. | Designed a ten-variable network and set its conditional probabilities by hand. [Model guide](documentation/MODEL.md) |
+| 10 | Implement inference and test different student scenarios. | Implemented pgmpy belief propagation and tested 12 simulated student scenarios. [Test record](documentation/TESTING.md#model-scenarios) |
+| 11 | Define three scheduling actions and calculate their expected utilities. | Expanded to five actions and ranked them by expected utility. [Actions and utility](documentation/MODEL.md#4-actions-and-utility) |
+| 12 | Connect scheduling to Google Calendar and test the complete system. | Connected scheduling to Radicale through CalDAV. All five expected actions appeared in the local calendar after saving. [Calendar insertion tests](documentation/TESTING.md#calendar-insertion) |
+| 13 | Finish the report and prepare and give the presentation. | [Report](documentation/REPORT.md) and [presentation walkthrough](#demonstrate-a-decision-and-the-rest-day-fix) |
 
 ## Project layout and file requirements
 
-The first four rows implement the planner. The remaining files support installation, testing, grading and maintenance. Docker includes the tests so the same image can verify its own results.
-
 | Location | Purpose |
 |---|---|
-| [run.py](run.py) and [requirements.txt](requirements.txt) | Start and stop the web and calendar services, and specify the Python dependencies. |
-| [frontend/](frontend/) | `index.html` defines the form, `ui.js` handles input and calendar display, and `style.css` styles both pages. [model-guide.html](frontend/model-guide.html) shows the calculations for the current plan. |
-| [model/](model/) | [bayesian.py](model/bayesian.py) defines the network, probability tables, inference and expected utility. [planning.py](model/planning.py) finds feasible times and chooses the action and focus topic. |
-| [backend/](backend/) | [server.py](backend/server.py) serves the interface, validates requests and connects the model to the calendar. [calendar_api.py](backend/calendar_api.py) reads and updates CalDAV events. |
-| [documentation/](documentation/) | The app serves the downloadable [model guide](documentation/MODEL.md) and shared [network diagram](documentation/bayes-net.svg). The [report](documentation/REPORT.md), [testing notes](documentation/TESTING.md) and [AI disclosure](documentation/AI-USAGE.md) support the submission and stay outside the image. |
-| [tests/](tests/) | [verify.py](tests/verify.py) checks the Bayesian model and utility calculations. [reproduce.py](tests/reproduce.py) regenerates the two reference tables in [tests/evidence/](tests/evidence/). These files support verification. |
-| [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [.dockerignore](.dockerignore) | Build the image, publish the local web port and limit the files sent to Docker. |
-| [scripts/Start.command](scripts/Start.command) | Optional Bash launcher for running directly with Python on macOS or Linux. |
-| [Docker workflow](.github/workflows/docker.yml) | GitHub Actions builds the image, checks the web routes and compares regenerated results with the reference tables. |
-| [.gitignore](.gitignore) | Keeps local environments, caches and regenerated CSVs out of version control. |
+| [model/](model/) | `bayesian.py` defines the network, inference, and utility. `planning.py` picks a feasible action and focus topic. |
+| [frontend/](frontend/) | Exam and topic forms, action scores, model calculations, and the weekly calendar. |
+| [backend/](backend/) | The web server handles requests. The CalDAV client reads and saves events. |
+| [run.py](run.py), [requirements.txt](requirements.txt) | Service startup and Python dependencies. |
+| [Dockerfile](Dockerfile), [compose.yaml](compose.yaml) | Container build and local port configuration. |
+| [tests/](tests/), [Docker workflow](.github/workflows/docker.yml) | Model checks, calendar insertion checks, and CSV reproduction. |
+| [documentation/](documentation/) | Report, model guide and diagram, test criteria, and AI disclosure. |
 
 ## Run the checks directly with Python
 
-Keep Python assertions enabled. Only the reproduction command needs the local planner stopped.
+Keep Python assertions enabled. Stop any running planner before reproducing the CSVs.
 
 ```bash
 bash scripts/Start.command --check
 .venv/bin/python -m tests.reproduce
 ```
 
-For a manual installation, use the virtual environment’s Python to run `run.py --check` and `-m tests.reproduce`. The first command checks only the model. The last command checks the model scenarios and calendar insertions, then writes fresh CSVs under `reproduced/`.
-
-To see the five difficulty examples without starting a calendar, run `python -m model.bayesian` in the virtual environment.
+If you installed manually, use your virtual environment’s Python to run `run.py --check` and `-m tests.reproduce`. The reproduction script writes both CSVs to `reproduced/`.

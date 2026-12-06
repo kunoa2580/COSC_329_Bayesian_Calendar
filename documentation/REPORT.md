@@ -10,9 +10,7 @@ Individual project report
 
 The Bayesian Study Planner recommends one action for a student preparing for an exam. It weighs the chance of passing against the risk of high cramming stress, then checks which actions fit the student’s calendar.
 
-In 12 simulated scenarios, the planner selected the expected action every time. One result illustrates why the trade-off matters. In the worked example below, intensive study gave the highest chance of passing, but light review had the highest expected utility.
-
-The interface guides the student through three steps. The student saves an exam date, rates topic difficulty, mastery and stress, then generates a plan for a selected day. The comparison table shows all five scores. The student can inspect the calculation in **Model guide** before saving the recommendation to the local calendar.
+The student enters the exam date and rates topic difficulty, mastery, and stress. The planner shows all five scores for the selected day. The student can inspect the calculation in **Model guide** before saving the recommendation.
 
 ## 2. Model and decision rule
 
@@ -20,7 +18,7 @@ The interface guides the student through three steps. The student saves an exam 
 
 ![Four topic states determine Gap. Gap and Action influence Pass and CramStress. Both stress ratings also influence CramStress.](bayes-net.svg)
 
-The network has ten variables. Each of four topic nodes combines difficulty (easy or hard) with mastery (learning or secure). A topic is secure when the student can solve an exam-style question unaided. The node labelled Utility represents a course topic.
+The network has ten variables. Each of four topic nodes combines difficulty (easy or hard) with mastery (learning or secure). A topic is secure when the student can solve an exam-style question unaided.
 
 The four topic states determine the probability of an unobserved preparation gap, either small or substantial. The model uses counts of hard and secure topics, reducing 256 possible profiles to 25 combinations. Two hard and two secure topics give a 0.46 probability of a substantial gap.
 
@@ -55,7 +53,7 @@ The planner selects the feasible action with the highest unrounded score. An exa
 
 A study session must fit before the exam without overlapping another commitment. The planner checks the requested start or searches in half-hour steps within the 09:00–21:00 Vancouver study window. It prioritizes topics still being learned, then difficult topics.
 
-**Apply to calendar** checks availability again and saves the plan through CalDAV to a local Radicale calendar. Replanning replaces the previous entry for that exam and day. Rest day creates an all-day reminder that leaves the time available.
+**Apply to calendar** checks availability again and saves the plan to a local Radicale calendar through CalDAV. Replanning can replace an entry for the same exam and day before the study session starts. Rest day adds an all-day reminder and leaves the time free.
 
 ## 3. Worked decision
 
@@ -75,7 +73,7 @@ For light review, $u=0.8$ and $m=0.625$. Weighting the conditional probabilities
 - $P(\text{high stress})=0.54(0.35325)+0.46(0.65250)=0.490905$
 - $EU(\text{review})=10(0.778920)-8(0.490905)=3.861960$
 
-Compared with the quiz, review gains 0.6232 points from the higher passing probability and loses 0.47208 points to additional stress. Its net advantage is 0.15112 points.
+Intensive study had the highest chance of passing. Light review won on utility. Compared with the quiz, review gained 0.6232 points from the higher passing probability and lost 0.47208 points to additional stress, a net gain of 0.15112 points.
 
 ## 4. Tests and results
 
@@ -83,7 +81,7 @@ Compared with the quiz, review gains 0.6232 points from the higher passing proba
 
 Five exam-day cases used a 14-day preparation period, both stress ratings at 1 and a penalty of 8. Bayes nets and Inference were still being learned. Utility and Decision trees were secure. All actions fit. Each case added one hard topic in display order while keeping the other inputs fixed.
 
-Each action column shows expected utility. **Bold** marks the winner.
+The table shows expected utility, with each winner in **bold**.
 
 | Hard topics | P(large gap) | Rest | Quiz | Review | Mock | Intensive |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -104,15 +102,15 @@ As expected, more difficult material favoured longer study sessions. With all to
 | [Model scenarios](../tests/evidence/decisions.csv) | Recalculate both probabilities and utility for every action, then check the expected winner. | 60/60 calculations and 12/12 winners matched |
 | [Calendar insertion](../tests/evidence/calendar.csv) | Read the calendar after applying each plan and find the expected action. | 5/5 found, including Rest day |
 
-The [test record](TESTING.md) gives the inputs, numerical tolerances, boundary checks and reproduction commands. The [reproduction script](../tests/reproduce.py) generates both CSV files. The calendar check covers insertion only.
+The calendar check covers insertion only. [Test inputs, tolerances, and reproduction commands](TESTING.md)
 
 ## 5. Discussion and improvements
 
 **Mastery changed the recommendation.** With two hard topics, marking all four secure reduced the probability of a substantial gap from 0.46 to 0.08. The choice changed from review to rest. Because the model counts topics equally, swapping which topics are secure leaves the scores unchanged. Weighting topics by their share of the exam could improve this estimate.
 
-**Higher stress had a less obvious effect.** Raising both ratings from 1 to 5 in the two-hard case increased review’s high-stress probability from 0.4610 to 0.5626. Review still won, but its lead over the quiz fell from 0.2668 to 0.0204. Showing this margin would help students recognize close decisions.
+**Higher stress narrowed the margin.** Raising both ratings from 1 to 5 in the two-hard case increased review’s high-stress probability from 0.4610 to 0.5626. Review still won, with a lead of 0.0204 over the quiz, down from 0.2668. Showing this margin would help students recognize close decisions.
 
-**The stress penalty reflects preference.** In the worked example, reducing the penalty from 8 to 4 made the mock exam the winner with utility 5.92642. Both probability estimates for every action stayed fixed. A sensitivity test could vary the penalty and gap probabilities to identify where recommendations change.
+**The stress penalty changed the decision.** Using the probabilities in the worked example, intensive study wins at penalties 1–3, the mock exam at 4, and light review at 5–10. The probabilities stay fixed as the scores change. Varying the gap probabilities would show how sensitive those cutoffs are to the CPT values.
 
 **A winning action can still carry high stress.** In the struggling student case, intensive study ranked first even though the estimated probability of high stress was 0.9705. The utility function allows a gain in passing probability to offset stress. A student who wants a firm limit could instead exclude actions above a chosen risk threshold.
 

@@ -33,7 +33,7 @@ The first command checks the model without starting a calendar. It prints the fi
 
 ## Inputs and evidence
 
-- [Model parameters](MODEL.md) and [bayesian.py](../model/bayesian.py) contain the complete handcrafted tables. No files need to be downloaded separately.
+- The complete handcrafted tables are in the [model guide](MODEL.md) and [bayesian.py](../model/bayesian.py).
 - [decisions.csv](../tests/evidence/decisions.csv) records each input, duration, gap probability, both query results, expected utility and whether the action wins with free time. Each four-bit field follows Bayes nets, Inference, Utility, Decision trees. A 1 means hard or secure in its respective field. The CSV stores numerical outputs to at most ten decimal places.
 - [calendar.csv](../tests/evidence/calendar.csv) records the expected action and whether it appeared in the calendar.
 - [verify.py](../tests/verify.py) contains the reference scores and model assertions. [reproduce.py](../tests/reproduce.py) defines the scenarios and writes both result files.
@@ -52,7 +52,7 @@ All rows passed. The five-by-five reference matrix is also printed in the [repor
 
 ## Model scenarios
 
-The reproduction script checks the expected winner and independently recombines the two conditional values returned in the calculation trace for each marginal. It checks the utility arithmetic with Python’s isclose, using an absolute tolerance of 1e−10 and the default relative tolerance. This checks consistency with the model tables. The original fixed reference matrix supplies a separate comparison.
+The reproduction script checks each expected winner, recomputes both marginal probabilities from the calculation trace, and checks expected utility. It uses Python’s `isclose` with an absolute tolerance of 1e−10 and the default relative tolerance. The fixed reference scores provide a separate check.
 
 | Case in the CSV | Change or profile | Observed winner | EU |
 |---|---|---|---:|
@@ -83,4 +83,4 @@ All five cases passed. The CSV records `True` for each match. A missing action p
 
 ## Manual interface check
 
-Follow the [README demonstration](../README.md). Compare the winning row with the calculation in **Model guide**, allowing for display rounding. Select **Apply to calendar** and confirm that the recommended action appears in **Local calendar**.
+Follow the [README demonstration](../README.md#demonstrate-a-decision-and-the-rest-day-fix). Compare the winning row with the calculation in **Model guide**, allowing for display rounding. Select **Apply to calendar** and confirm that the recommended action appears in **Local calendar**.
