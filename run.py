@@ -1,5 +1,3 @@
-"""Start a private loopback CalDAV server, then open the planner. Ctrl+C stops both."""
-
 import os
 import secrets
 import subprocess
@@ -13,12 +11,10 @@ from backend import calendar_api
 from backend.server import serve
 
 
-def main():
-    check = "--check" in sys.argv
+def with_calendar(action):
     os.environ["PLANNER_TOKEN"] = secrets.token_hex(16)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        storage = folder / "calendar"
         (folder / "users").write_text("student:" + os.environ["PLANNER_TOKEN"] + "\n")
         config = folder / "radicale.ini"
         config.write_text(f"""[server]
@@ -30,7 +26,7 @@ htpasswd_encryption = plain
 [rights]
 type = owner_only
 [storage]
-filesystem_folder = {storage}
+filesystem_folder = {folder / 'calendar'}
 """)
         child = subprocess.Popen([sys.executable, "-m", "radicale", "--config", str(config)])
         try:
@@ -44,18 +40,19 @@ filesystem_folder = {storage}
                     if attempt == 49:
                         raise
                     time.sleep(0.15)
-            if check:
-                from tests.verify import check_stack
-                check_stack()
-            else:
-                serve()
+            action()
         except KeyboardInterrupt:
             pass
         finally:
-            if child.poll() is None:
-                child.terminate()
+            child.terminate()
             child.wait()
 
 
 if __name__ == "__main__":
-    main()
+    if "--check" in sys.argv:
+        if not __debug__:
+            raise SystemExit("Run checks with Python assertions enabled.")
+        from tests.verify import check_stack
+        with_calendar(check_stack)
+    else:
+        with_calendar(serve)

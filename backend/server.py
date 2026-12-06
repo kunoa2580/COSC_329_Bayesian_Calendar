@@ -1,5 +1,3 @@
-"""Small localhost UI. Calendar access lives in calendar_api; all inference is in model."""
-
 import json
 import os
 from datetime import date, datetime, time, timedelta
@@ -13,7 +11,7 @@ from model.bayesian import CONCEPTS, decide
 from model.planning import ZONE, choose_feasible, focus_topic, session_uid
 
 ROOT = Path(__file__).resolve().parents[1]
-# Compose publishes the web port only on the host loopback interface.
+
 IN_CONTAINER = os.environ.get("PLANNER_CONTAINER") == "1"
 ADDRESS = ("0.0.0.0" if IN_CONTAINER else "127.0.0.1", 8787)
 
@@ -35,15 +33,15 @@ def exam_input(data):
     if not title or len(title) > 80:
         raise ValueError("Enter an exam name of 1–80 characters.")
     start = datetime.fromisoformat(data["examStart"])
-    # Browser sends a wall time explicitly labelled as Vancouver time.
+
     if start.tzinfo is not None:
         raise ValueError("Enter the exam in local Vancouver time.")
     return title, start.replace(tzinfo=ZONE)
 
 
 def study_start(value, day, deadline, now):
-    if value is None or value == "":
-        return None  # Automatic scheduling.
+    if value in (None, ""):
+        return None
     try:
         clock = time.fromisoformat(value)
     except (TypeError, ValueError):
@@ -67,13 +65,13 @@ def run_action(operation, data, now):
         title, start = exam_input(data)
         if start <= now:
             raise ValueError("Choose an upcoming exam time.")
-        uid = str(uuid4())
-        # Identical retries refer to the same exam.
+
         for item in entries:
             if item["kind"] == "exam" and item["title"] == title and item["start"] == start:
                 if item["totalDays"] != total:
                     calendar.save(item["uid"], title, "exam", start, item["end"], now, item, total)
                 return {"uid": item["uid"]}
+        uid = str(uuid4())
         calendar.save(uid, title, "exam", start, start + timedelta(hours=1), now, total_days=total)
         return {"uid": uid}
 
@@ -81,10 +79,9 @@ def run_action(operation, data, now):
         raise ValueError("Unknown planner operation.")
     exam_uid = data.get("exam", "")
     if exam_uid:
-        matches = [e for e in entries if e["uid"] == exam_uid and e["kind"] == "exam"]
-        if not matches:
+        exam = next((e for e in entries if e["uid"] == exam_uid and e["kind"] == "exam"), None)
+        if exam is None:
             raise ValueError("Refresh the calendar and choose an upcoming exam.")
-        exam = matches[0]
         if operation == "window":
             calendar.save(exam_uid, exam["title"], "exam", exam["start"], exam["end"], now, exam, total)
             return {"uid": exam_uid}
@@ -147,7 +144,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        # Only expose the UI and the two public model references.
         files = {
             "/": ("frontend/index.html", "text/html; charset=utf-8"),
             "/style.css": ("frontend/style.css", "text/css; charset=utf-8"),

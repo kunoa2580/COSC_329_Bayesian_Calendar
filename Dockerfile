@@ -12,26 +12,15 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY requirements.txt ./
-# Use CPU wheels. Linux ARM64 already gets a CPU build from PyPI.
-RUN set -eu; \
-    if [ "$(uname -m)" = x86_64 ]; then \
-        python -m pip download --no-deps --only-binary=:all: \
-            --index-url https://download.pytorch.org/whl/cpu \
-            --dest /tmp/wheels 'torch==2.6.0+cpu'; \
-        set -- /tmp/wheels/torch-*.whl; \
-    else \
-        set -- 'torch==2.6.0'; \
-    fi; \
-    python -m pip install "$@" 'pandas==2.2.3' tzdata -r requirements.txt; \
-    python -m pip check; \
-    rm -rf /tmp/wheels
+RUN if [ "$(uname -m)" = x86_64 ]; then \
+        pip install --no-deps --index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu; \
+    fi && pip install torch==2.6.0 -r requirements.txt && pip check
 
 COPY run.py ./
 COPY backend/ ./backend/
 COPY model/ ./model/
 COPY frontend/ ./frontend/
 COPY documentation/MODEL.md documentation/bayes-net.svg ./documentation/
-# Keep the verification commands available in the same image.
 COPY tests/ ./tests/
 RUN mkdir reproduced && chown planner:planner reproduced
 USER planner

@@ -1,5 +1,3 @@
-"""Local Radicale adapter. The planner reads and writes one dedicated collection."""
-
 import base64
 import os
 import xml.etree.ElementTree as ET
@@ -64,11 +62,9 @@ def events():
 
 
 def save(uid, title, kind, start, end, now, existing=None, total_days=None):
-    # Only application-generated UUIDs can name writable resources.
     uid = str(UUID(uid))
     item = Event()
     if kind == "rest":
-        # DATE values make this an all-day event. TRANSPARENT keeps the time free.
         start, end = start.date(), end.date()
         item.add("transp", "TRANSPARENT")
     else:

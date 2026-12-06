@@ -1,4 +1,3 @@
-"""Reproduce the report tables from the Final Rest Day app. Run with the planner stopped."""
 import csv
 import sys
 from datetime import datetime, timedelta
@@ -6,7 +5,7 @@ from math import isclose
 from pathlib import Path
 
 from backend import calendar_api
-import run
+from run import with_calendar
 from model.bayesian import ACTIONS, decide
 from model.planning import ZONE
 from backend.server import run_action
@@ -49,7 +48,6 @@ def model_cases():
 
 
 def calendar_cases():
-    # Use the same application service and temporary Radicale calendar as run.py.
     now = datetime.now(ZONE)
     day = (now.date() + timedelta(days=14)).isoformat()
     exam = run_action("exam", dict(title="Course exam", examStart=day+"T17:00", totalDays=14), now)["uid"]
@@ -93,8 +91,6 @@ if __name__ == "__main__":
         raise SystemExit("Use python -m tests.reproduce with assertions enabled and no arguments.")
     OUT.mkdir(exist_ok=True)
     model_cases()
-    # Replace only the interactive callback in this process. The normal launcher
-    # still creates, authenticates and shuts down its temporary CalDAV service.
-    run.serve = calendar_cases
-    run.main()
+
+    with_calendar(calendar_cases)
     print("Tables written to", OUT)

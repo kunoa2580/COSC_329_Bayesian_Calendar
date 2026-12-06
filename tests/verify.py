@@ -1,12 +1,10 @@
-"""Run 'python run.py --check' with the planner stopped (temporary calendar)."""
-
 from datetime import datetime, time, timedelta
 from math import isclose
 from uuid import uuid4
 
 from backend import calendar_api as calendar
 from model.bayesian import ACTIONS, MINUTES, build_model, decide, preparation_pressure
-from model.planning import ZONE
+from model.planning import ZONE, available_slot
 from backend.server import run_action
 
 
@@ -17,8 +15,7 @@ def check_stack():
     assert stress_cpt.variable_card == 2
     for low, high in stress_cpt.get_values().T:
         assert 0 <= high <= 1 and isclose(low + high, 1)
-    # Fixed evidence, two secure topics, exam day, both ratings 1/5.
-    # Reference EU values from marginalizing over the two states of Gap.
+
     reference = [
         [7.9130, 7.6310, 6.8400, 5.6700, 3.6050],
         [5.4544, 5.7728, 5.4720, 4.7200, 3.1680],
@@ -45,23 +42,23 @@ def check_stack():
             continue
         raise AssertionError("Accepted an invalid preparation window")
 
-    # Reproduce the example, then vary one rating or date at a time.
     inputs = [1,1,0,0]
     base = decide(inputs, secure, 3, 4, 10, 2)[0][2]
     assert isclose(base["p_pass"], .77892) and isclose(base["p_stress"], .490905)
     assert isclose(base["eu"], 3.86196)
+    risk = {}
     for current in range(1, 6):
         for cram_now in range(1, 6):
             rows, _ = decide(inputs, secure, current, cram_now, 10, 2)
             for row in rows:
-                parts = row["trace"]
                 for key, outcome in [("pass_by_gap", "p_pass"), ("stress_by_gap", "p_stress")]:
-                    small, large = parts[key]
+                    small, large = row["trace"][key]
                     assert isclose(.54 * small + .46 * large, row[outcome])
-            if current < 5:
-                assert rows[2]["p_stress"] < decide(inputs, secure, current+1, cram_now, 10, 2)[0][2]["p_stress"]
-            if cram_now < 5:
-                assert rows[2]["p_stress"] < decide(inputs, secure, current, cram_now+1, 10, 2)[0][2]["p_stress"]
+            risk[current, cram_now] = rows[2]["p_stress"]
+            if current > 1:
+                assert risk[current, cram_now] > risk[current - 1, cram_now]
+            if cram_now > 1:
+                assert risk[current, cram_now] > risk[current, cram_now - 1]
     assert not isclose(base["p_pass"], decide(inputs, secure, 3, 4, 4, 2)[0][2]["p_pass"])
 
     now = datetime.now(ZONE)
@@ -102,7 +99,6 @@ def check_stack():
     ics = calendar.request("GET", calendar.COLLECTION + session_id + ".ics")
     assert b"TRANSP:TRANSPARENT" in ics and b"DTSTART;VALUE=DATE:" in ics
     assert any(e["uid"] == exam for e in entries)
-    from model.planning import available_slot
     assert available_slot(day, start, 60, entries, "another-exam", now).hour == 9
 
     busy = datetime.combine(day, time(9), ZONE)
@@ -113,8 +109,6 @@ def check_stack():
     assert datetime.fromisoformat(result["rows"][2]["start"]).hour == 20
     assert len(calendar.events()) == 3
 
-    # The same busy day has exactly one hour left at 20:00. At 20:15
-    # only a retrieval quiz can finish by closing. Replanning moves the same UID.
     exact = dict(data, studyStart="20:15")
     preview = run_action("preview", exact, now)
     assert preview["best"] == 1 and not preview["rows"][2]["fits"]
@@ -127,7 +121,7 @@ def check_stack():
     assert study["end"] == quiz_start + timedelta(minutes=30)
     assert run_action("preview", dict(data, studyStart="15:15"), now)["best"] == 0
     exam_day = dict(data, day=start.date().isoformat(), studyStart="13:00")
-    assert run_action("preview", exam_day, now)["best"] == 2  # Review ends at the exam start.
+    assert run_action("preview", exam_day, now)["best"] == 2
     for value in ["14:00", "08:30", "21:00", "xx", "10:00:05"]:
         try:
             run_action("preview", dict(exam_day, studyStart=value), now)

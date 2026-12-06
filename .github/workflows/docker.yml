@@ -25,11 +25,11 @@ jobs:
           docker compose run --rm planner python run.py --check
       - name: Reproduce and compare both report tables
         run: |
-          docker compose run --name planner-results planner python -m tests.reproduce
-          docker cp planner-results:/app/reproduced ./reproduced
-          docker rm planner-results
-          diff tests/evidence/decisions.csv reproduced/decisions.csv
-          diff tests/evidence/calendar.csv reproduced/calendar.csv
+          docker compose run --rm planner sh -ec '
+            python -m tests.reproduce
+            diff tests/evidence/decisions.csv reproduced/decisions.csv
+            diff tests/evidence/calendar.csv reproduced/calendar.csv
+          '
       - name: Show logs and stop
         if: always()
         run: |

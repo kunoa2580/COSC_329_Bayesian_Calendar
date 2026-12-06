@@ -26,3 +26,5 @@ On December 6, 2026, OpenAI ChatGPT with Codex assisted with preparing the final
 The [worked calculation](MODEL.md), [original assertions](../tests/verify.py) and [reproduction script](../tests/reproduce.py) provide ways to check the reported results. The simulated probabilities do not establish how real students would perform.
 
 For the Docker branch, ChatGPT with Codex also assisted with container setup, file organization, import and link updates, and automated build checks. These changes preserve the model parameters and decision rules.
+
+ChatGPT with Codex also helped simplify the code, remove comments and check the results against the submitted CSV files.
