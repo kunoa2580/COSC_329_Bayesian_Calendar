@@ -8,11 +8,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from uuid import uuid4
 
-import calendar_api as calendar
-from model import CONCEPTS, decide
-from planning import ZONE, choose_feasible, focus_topic, session_uid
+from backend import calendar_api as calendar
+from model.bayesian import CONCEPTS, decide
+from model.planning import ZONE, choose_feasible, focus_topic, session_uid
 
-HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 # Compose publishes the web port only on the host loopback interface.
 IN_CONTAINER = os.environ.get("PLANNER_CONTAINER") == "1"
 ADDRESS = ("0.0.0.0" if IN_CONTAINER else "127.0.0.1", 8787)
@@ -147,16 +147,21 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        files = {"/": ("index.html", "text/html; charset=utf-8"),
-                 "/style.css": ("style.css", "text/css"),
-                 "/ui.js": ("ui.js", "text/javascript"),
-                 "/MODEL.md": ("MODEL.md", "text/plain; charset=utf-8"),
-                 "/model-guide": ("MODEL.html", "text/html; charset=utf-8")}
+        # Only expose the UI and the two public model references.
+        files = {
+            "/": ("frontend/index.html", "text/html; charset=utf-8"),
+            "/style.css": ("frontend/style.css", "text/css; charset=utf-8"),
+            "/ui.js": ("frontend/ui.js", "text/javascript; charset=utf-8"),
+            "/model-guide": ("frontend/model-guide.html", "text/html; charset=utf-8"),
+            "/MODEL.md": ("documentation/MODEL.md", "text/plain; charset=utf-8"),
+            "/documentation/MODEL.md": ("documentation/MODEL.md", "text/plain; charset=utf-8"),
+            "/documentation/bayes-net.svg": ("documentation/bayes-net.svg", "image/svg+xml"),
+        }
         if self.path not in files:
             self.send_error(404)
             return
         filename, kind = files[self.path]
-        self.reply(200, kind, (HERE / filename).read_bytes())
+        self.reply(200, kind, (ROOT / filename).read_bytes())
 
     def do_POST(self):
         if self.headers.get("Host") not in ("127.0.0.1:8787", "localhost:8787") or self.headers.get("Content-Type") != "application/json":

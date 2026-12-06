@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 from urllib.error import URLError
 
-import calendar_api
-from server import serve
+from backend import calendar_api
+from backend.server import serve
 
 
 def main():
@@ -45,7 +45,7 @@ filesystem_folder = {storage}
                         raise
                     time.sleep(0.15)
             if check:
-                from verify import check_stack
+                from tests.verify import check_stack
                 check_stack()
             else:
                 serve()

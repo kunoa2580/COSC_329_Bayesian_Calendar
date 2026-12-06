@@ -14,7 +14,7 @@ from pgmpy.inference import BeliefPropagation
 CONCEPTS = ["Bayes nets", "Inference", "Utility", "Decision trees"]
 TOPIC_NODES = ["BayesNets", "Inference", "Utility", "DecisionTrees"]
 
-# 2. Handcrafted conditional probabilities. See MODEL.md for the rationale.
+# 2. Handcrafted conditional probabilities. See documentation/MODEL.md for the rationale.
 # GAP_HIGH answers: how likely is a substantial preparation gap?
 # Pick the row by how many topics are secure, then the column by how many
 # are hard. A topic can be both secure and hard, so it can count toward both.

@@ -4,7 +4,18 @@ Lucas Liu, COSC 329 Learning Analytics, Winter 2026 Term 1
 
 Given an exam date, a student’s topic ratings and a free time window, the planner recommends one action for the selected day. It compares five actions by their expected benefit for passing the exam and their risk of high cramming stress. The student can inspect the calculation before saving the recommendation to a local calendar.
 
-**Start with the [project report](REPORT.md)** for the design, results and discussion. The [model guide](MODEL.md) gives every probability table. The [test record](TESTING.md) lists the inputs, acceptance criteria and results. [Sources and AI assistance](AI-USAGE.md) documents attribution.
+**Start with the [project report](documentation/REPORT.md)** for the design, results and discussion. The [model guide](documentation/MODEL.md) gives every probability table. The [test record](documentation/TESTING.md) lists the inputs, acceptance criteria and results. [Sources and AI assistance](documentation/AI-USAGE.md) documents attribution.
+
+## Open the Docker branch in VS Code
+
+For a fresh checkout, run these commands in PowerShell or Terminal with Git and the VS Code command installed.
+
+```sh
+git clone --branch docker https://github.com/kunoa2580/COSC_329_Bayesian_Calendar.git StudyPlanner-Docker
+code --new-window StudyPlanner-Docker
+```
+
+If you already have a clone, open it in VS Code, save your work, switch to the `docker` branch and pull its latest changes. Run the commands below from the repository root.
 
 ## Run with Docker Desktop
 
@@ -19,18 +30,18 @@ Wait for “Study Planner is ready” and open [http://127.0.0.1:8787](http://12
 - **Stop** with Ctrl+C. Run `docker compose down` to remove the stopped container and its network.
 - **Start again** with `docker compose up`. Include `--build` after changing code or dependencies.
 - **Test** with `docker compose run --rm planner python run.py --check`. This uses a separate temporary calendar and leaves your running demo untouched.
-- **Reproduce the report** with `docker compose run --rm planner python reproduce.py`. To keep the generated CSVs, omit `--rm`, give the container a name with `--name planner-results` before `planner`, then run `docker cp planner-results:/app/reproduced .` and `docker rm planner-results`.
+- **Reproduce the report** with `docker compose run --rm planner python -m tests.reproduce`. To keep the generated CSVs, omit `--rm`, give the container a name with `--name planner-results` before `planner`, then run `docker cp planner-results:/app/reproduced .` and `docker rm planner-results`.
 
 If port 8787 is busy, stop any other copy of the planner first. The image uses CPU inference and requires no GPU. Continue with the [demonstration](#demonstrate-a-decision-and-the-rest-day-fix) below.
 
 ## Run directly with Python
 
-Clone the [repository](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar) or extract its ZIP. Open a terminal in the directory containing `run.py`. Use a writable folder, Python 3 with virtual environment support, a browser and internet access for the first package installation. Python 3.11 is a suitable starting point. The recorded tests used Python 3.12 on Linux.
+Use the [Docker branch](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar/tree/docker) or extract its ZIP. Open a terminal in the directory containing `run.py`. Use a writable folder, Python 3 with virtual environment support, a browser and internet access for the first package installation. Python 3.11 is a suitable starting point. The recorded tests used Python 3.12 on Linux.
 
 On macOS or Linux with Bash, run
 
 ```bash
-bash Start.command
+bash scripts/Start.command
 ```
 
 The launcher builds `.venv` and installs [requirements.txt](requirements.txt). It starts Radicale on port 5233 and opens [the planner](http://127.0.0.1:8787) on port 8787. Open that address manually if needed. Leave the terminal running. Ctrl+C stops both services and discards this session’s calendar.
@@ -63,32 +74,39 @@ No API key, personal calendar account or external dataset is required. If startu
 
 ## Project and bug status
 
-The individual project implements the four concept ratings, Bayesian inference, five-action comparison, calendar availability check, booking and replanning. The original checks passed. The additional reproduction run checked 60 action calculations and read back eight calendar updates. See [test coverage](TESTING.md) for what was exercised automatically and what to inspect in the browser.
+The individual project implements the four concept ratings, Bayesian inference, five-action comparison, calendar availability check, booking and replanning. The original checks passed. The additional reproduction run checked 60 action calculations and read back eight calendar updates. See [test coverage](documentation/TESTING.md) for what was exercised automatically and what to inspect in the browser.
 
 The rest-day scheduling issue is resolved in the supplied release. The tests confirm that rest replaces the previous timed entry and leaves the day available. No assertion failed in the recorded runs. Browser layout and operating-system-specific installation remain manual checks.
 
 The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again. Replanning a timed session that has already started is blocked. Automatic scheduling recomputes availability on apply, so check the saved result if the calendar changed after preview. The probabilities are illustrative estimates.
 
-## How the files implement the project
+## Project layout and file requirements
 
-| Planned feature | Files and responsibility |
+The first four rows implement the planner. The remaining files support installation, testing, grading and maintenance. Docker includes the tests so the same image can verify its own results.
+
+| Location | Purpose |
 |---|---|
-| Collect exam, mastery, difficulty and stress inputs | [index.html](index.html), [ui.js](ui.js) and [style.css](style.css) implement the form, presets, comparison and weekly view. |
-| Estimate preparation and both outcomes | [model.py](model.py) constructs the network, expands the tables and queries pgmpy. [bayes-net.svg](bayes-net.svg) shows the dependencies. |
-| Explain and rank the five actions | [model.py](model.py) calculates expected utility and returns the intermediate values. [MODEL.html](MODEL.html) presents the worked or current calculation. |
-| Choose a feasible session and topic | [planning.py](planning.py) checks intervals, ranks feasible actions and selects a focus topic. |
-| Save or revise a plan | [server.py](server.py) validates requests and distinguishes preview from apply. [calendar_api.py](calendar_api.py) reads and writes CalDAV events, including transparent rest days. |
-| Launch locally | [Start.command](Start.command), [requirements.txt](requirements.txt) and [run.py](run.py) set up dependencies and start both services. |
-| Verify and reproduce | [verify.py](verify.py) contains the original assertions. [reproduce.py](reproduce.py) regenerates the submitted [decision](evidence/decisions.csv) and [calendar](evidence/calendar.csv) tables. |
+| [run.py](run.py) and [requirements.txt](requirements.txt) | Start and stop the web and calendar services, and specify the Python dependencies. |
+| [frontend/](frontend/) | `index.html` defines the form, `ui.js` handles input and calendar display, and `style.css` styles both pages. [model-guide.html](frontend/model-guide.html) shows the calculations for the current plan. |
+| [model/](model/) | [bayesian.py](model/bayesian.py) defines the network, probability tables, inference and expected utility. [planning.py](model/planning.py) finds feasible times and chooses the action and focus topic. |
+| [backend/](backend/) | [server.py](backend/server.py) serves the interface, validates requests and connects the model to the calendar. [calendar_api.py](backend/calendar_api.py) reads and updates CalDAV events. |
+| [documentation/](documentation/) | The app serves the downloadable [model guide](documentation/MODEL.md) and shared [network diagram](documentation/bayes-net.svg). The [report](documentation/REPORT.md), [testing notes](documentation/TESTING.md) and [AI disclosure](documentation/AI-USAGE.md) support the submission and stay outside the image. |
+| [tests/](tests/) | [verify.py](tests/verify.py) checks calculations, constraints and calendar updates. [reproduce.py](tests/reproduce.py) regenerates the two reference tables in [tests/evidence/](tests/evidence/). These files support verification. |
+| [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [.dockerignore](.dockerignore) | Build the image, publish the local web port and limit the files sent to Docker. |
+| [scripts/Start.command](scripts/Start.command) | Optional Bash launcher for running directly with Python on macOS or Linux. |
+| [Docker workflow](.github/workflows/docker.yml) | GitHub Actions builds the image, checks the web routes and compares regenerated results with the reference tables. |
+| [.gitignore](.gitignore) | Keeps local environments, caches and regenerated CSVs out of version control. |
 
-## Run the checks
+The three Python package directories contain `__init__.py` so Python resolves the project modules consistently, including when a dependency also provides a package named `tests`. The root README is the entry point for setup and grading.
 
-Stop the planner first. Keep Python assertions enabled.
+## Run the checks directly with Python
+
+Stop the local planner first. Keep Python assertions enabled.
 
 ```bash
-bash Start.command --check
-.venv/bin/python model.py
-.venv/bin/python reproduce.py
+bash scripts/Start.command --check
+.venv/bin/python -m model.bayesian
+.venv/bin/python -m tests.reproduce
 ```
 
-With a manual installation, use the virtual environment’s Python to run `run.py --check`, `model.py` and `reproduce.py`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
+For a manual installation, use the virtual environment’s Python to run `run.py --check`, `-m model.bayesian` and `-m tests.reproduce`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.

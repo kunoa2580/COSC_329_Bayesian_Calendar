@@ -5,13 +5,13 @@ from datetime import datetime, timedelta
 from math import isclose
 from pathlib import Path
 
-import calendar_api
+from backend import calendar_api
 import run
-from model import ACTIONS, decide
-from planning import ZONE
-from server import run_action
+from model.bayesian import ACTIONS, decide
+from model.planning import ZONE
+from backend.server import run_action
 
-OUT = Path(__file__).resolve().parent / "reproduced"
+OUT = Path(__file__).resolve().parents[1] / "reproduced"
 TWO = [1, 1, 0, 0]
 SECURE = [0, 0, 1, 1]
 
@@ -90,7 +90,7 @@ def calendar_cases():
 
 if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 1:
-        raise SystemExit("Use python reproduce.py with assertions enabled and no arguments.")
+        raise SystemExit("Use python -m tests.reproduce with assertions enabled and no arguments.")
     OUT.mkdir(exist_ok=True)
     model_cases()
     # Replace only the interactive callback in this process. The normal launcher

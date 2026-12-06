@@ -15,7 +15,7 @@ The topic states, preparation gap table, probability endpoints, interpolation ru
 - [RFC 4791, Calendaring Extensions to WebDAV](https://datatracker.ietf.org/doc/html/rfc4791) describes CalDAV collection and event operations.
 - [icalendar](https://icalendar.readthedocs.io/) handles the event data exchanged with the calendar service.
 
-The direct package versions are in [requirements.txt](requirements.txt).
+The direct package versions are in [requirements.txt](../requirements.txt).
 
 ## AI disclosure
 
@@ -23,4 +23,6 @@ OpenAI ChatGPT assisted with drafting the application, conditional probability t
 
 On December 6, 2026, OpenAI ChatGPT with Codex assisted with preparing the final submission from the Final Rest Day release and the grading rubric. This included drafting the README, report, discussion and test documentation, writing the supplementary reproduction script, running the original checks and generating the two CSV result tables. The proposed improvements in the discussion have not been implemented or evaluated.
 
-The [worked calculation](MODEL.md), [original assertions](verify.py) and [reproduction script](reproduce.py) provide ways to check the reported results. The simulated probabilities do not establish how real students would perform.
+The [worked calculation](MODEL.md), [original assertions](../tests/verify.py) and [reproduction script](../tests/reproduce.py) provide ways to check the reported results. The simulated probabilities do not establish how real students would perform.
+
+For the Docker branch, ChatGPT with Codex also assisted with container setup, file organization, import and link updates, and automated build checks. These changes preserve the model parameters and decision rules.

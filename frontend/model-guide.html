@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study planner · Model guide</title><link rel="stylesheet" href="style.css"></head><body><main class="wrap guide"><a href="MODEL.md" download>Download Markdown guide</a><h1>Bayesian study planner · Model guide</h1>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study planner · Model guide</title><link rel="stylesheet" href="style.css"></head><body><main class="wrap guide"><a href="../documentation/MODEL.md" download>Download Markdown guide</a><h1>Bayesian study planner · Model guide</h1>
 <p>The goal is to ease high cramming stress before an exam while giving the student a good chance of passing. Each action earns a benefit for passing and a penalty for high cramming stress. A shorter review or a rest day can therefore score higher than intensive study.</p>
 <h2>How the planner reaches a decision</h2><section id="livePlan" hidden><section class="derivation" aria-labelledby="derivation-title">
 <h3 id="derivation-title">Calculations for your plan</h3>
@@ -24,45 +24,7 @@
 <li><strong>Score and choose.</strong> EU(review) = 10 × P(pass) − w × P(high) = 10 × .778920 − 8 × .490905 = <strong>3.861960</strong>. With free calendar space the model selects review. Its closest competitor is the retrieval quiz at 3.710840.</li>
 </ol>
 <h2>How the Bayesian network is built</h2>
-<p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 394" role="img">
-  <title>Bayesian network for exam success and cramming stress</title>
-  <desc>Directed edges: BayesNets to Gap, Inference to Gap, Utility to Gap, DecisionTrees to Gap, Gap to Pass, Action to Pass, Gap to CramStress, ReportedCram to CramStress, StressNow to CramStress, Action to CramStress.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#45675e" />
-    </marker>
-  </defs>
-  <line x1="127.99037026777007" y1="63.45003390658466" x2="282.00962973222994" y2="129.54996609341535" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="BayesNets" data-to="Gap" />
-  <line x1="262.3383751373256" y1="67.32315798930674" x2="307.6616248626744" y2="125.67684201069326" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Inference" data-to="Gap" />
-  <line x1="387.6616248626744" y1="67.32315798930674" x2="342.3383751373256" y2="125.67684201069326" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Utility" data-to="Gap" />
-  <line x1="522.0096297322299" y1="63.45003390658466" x2="367.99037026777006" y2="129.54996609341535" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="DecisionTrees" data-to="Gap" />
-  <line x1="282.8831555411232" y1="166.654492751192" x2="148.1168444588768" y2="226.345507248808" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Gap" data-to="Pass" />
-  <line x1="282.5960950505992" y1="322.4119868714955" x2="148.4039049494008" y2="263.5880131285045" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Action" data-to="Pass" />
-  <line x1="365.0155152356951" y1="167.12071417666218" x2="487.9844847643049" y2="225.87928582333782" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Gap" data-to="CramStress" />
-  <line x1="674.4038671465554" y1="321.38462633733326" x2="565.5961328534446" y2="264.61537366266674" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="ReportedCram" data-to="CramStress" />
-  <line x1="675.2428151261682" y1="165.77696360059429" x2="564.7571848738318" y2="225.22303639940571" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="StressNow" data-to="CramStress" />
-  <line x1="365.3022052953495" y1="321.9408290228889" x2="487.6977947046505" y2="264.0591709771111" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Action" data-to="CramStress" />
-  <ellipse cx="85" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="85" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">BayesNets</text>
-  <ellipse cx="245" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="245" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Inference</text>
-  <ellipse cx="405" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="405" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Utility</text>
-  <ellipse cx="565" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="565" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">DecisionTrees</text>
-  <ellipse cx="325" cy="148" rx="72" ry="23" fill="#fff2d5" stroke="#46645a" />
-  <text x="325" y="153" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Gap</text>
-  <ellipse cx="325" cy="341" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="325" y="346" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Action</text>
-  <ellipse cx="106" cy="245" rx="72" ry="23" fill="#155547" stroke="#46645a" />
-  <text x="106" y="250" fill="white" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Pass</text>
-  <ellipse cx="528" cy="245" rx="72" ry="23" fill="#155547" stroke="#46645a" />
-  <text x="528" y="250" fill="white" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">CramStress</text>
-  <ellipse cx="712" cy="146" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="712" y="151" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">StressNow</text>
-  <ellipse cx="712" cy="341" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
-  <text x="712" y="346" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">ReportedCram</text>
-</svg></p>
+<p><img src="../documentation/bayes-net.svg" alt="Four topic states determine Gap. Gap and Action influence both outcomes. The two stress ratings also influence CramStress."></p>
 <p>Each arrow points from a parent variable to a child whose probabilities depend on it. The four concept variables point to <strong>Gap</strong>. <strong>Gap</strong> and <strong>Action</strong> each point to <strong>Pass</strong> and <strong>CramStress</strong>. <strong>StressNow</strong> and <strong>ReportedCram</strong> also point to <strong>CramStress</strong>. There are ten variables and ten directed edges.</p>
 <p>The dark nodes are the two query variables. The gold node is the preparation gap estimated from the concept ratings. <strong>Utility</strong> at the top is the course topic the student rates. The expected utility calculation uses the two query results after inference. The preparation date sets the CPT values before inference.</p>
 <h2>1. Variables</h2>
@@ -70,7 +32,7 @@
 <div class="table-scroll"><table>
 <thead>
 <tr>
-<th>Variable in model.py</th>
+<th>Variable in model/bayesian.py</th>
 <th>Possible values</th>
 </tr>
 </thead>
@@ -375,7 +337,7 @@
 <li><strong>P(pass) = P(small gap) × P(pass | small gap) + P(substantial gap) × P(pass | substantial gap).</strong></li>
 <li><strong>P(high cramming stress) = P(small gap) × P(high cramming stress | small gap) + P(substantial gap) × P(high cramming stress | substantial gap).</strong></li>
 </ul>
-<p><strong>Implementation.</strong> In <code>model.py</code>, <code>build_model()</code> uses the concept counts and date to populate the gap and outcome CPTs. <code>high_stress_probability()</code> sets the probability of high cramming stress for each combination of gap, action and stress ratings. In <code>decide()</code>, pgmpy sums over the two possible gap values. The code reads the probability of state 1 from each query and passes both probabilities to <code>expected_utility()</code>. The frontend reads the selected action’s table values from the response so you can reproduce the inference by hand.</p>
+<p><strong>Implementation.</strong> In <code>model/bayesian.py</code>, <code>build_model()</code> uses the concept counts and date to populate the gap and outcome CPTs. <code>high_stress_probability()</code> sets the probability of high cramming stress for each combination of gap, action and stress ratings. In <code>decide()</code>, pgmpy sums over the two possible gap values. The code reads the probability of state 1 from each query and passes both probabilities to <code>expected_utility()</code>. The frontend reads the selected action’s table values from the response so you can reproduce the inference by hand.</p>
 <h2>4. Actions and utility</h2>
 <div class="table-scroll"><table>
 <thead>
@@ -467,10 +429,10 @@
 <td align="right"><strong>1.5120</strong></td>
 </tr>
 </tbody></table></div>
-<p>Selection rule: choose the action with the largest EU among those that fit the calendar. <code>decide()</code> compares unrounded EU values. <code>planning.py</code> chooses the highest-EU action that fits, with shorter actions winning exact ties. For study sessions, it prioritizes a concept still being learned, then one rated hard. Equal priorities follow the displayed concept order.</p>
+<p>Selection rule: choose the action with the largest EU among those that fit the calendar. <code>decide()</code> compares unrounded EU values. <code>model/planning.py</code> chooses the highest-EU action that fits, with shorter actions winning exact ties. For study sessions, it prioritizes a concept still being learned, then one rated hard. Equal priorities follow the displayed concept order.</p>
 <p><strong>Study start (optional).</strong> Enter a Vancouver time on the planning day to require that exact start, to the minute. Leaving it empty uses the earliest available start on a half-hour boundary. For either option the whole session must fit after the current time, within 09:00–21:00, by the exam start and around existing events. Rest has no time requirement. If every study action is unavailable at the requested time, preview shows rest. You can choose another time before applying.</p>
 <p>For example, in the light-review scenario above, enter 15:15 on a free planning day. A 60-minute review occupies 15:15–16:15. Its EU is 3.861960. Changing the clock time on the same day only filters which action durations fit. The Bayesian network uses the calendar-day difference for soonness.</p>
-<p><strong>Implementation.</strong> The form sends <code>studyStart</code> as a local HH:MM string in both preview and apply requests. An empty or omitted field selects automatic scheduling. In <code>server.py</code>, <code>study_start()</code> combines the time with the planning date in America/Vancouver and checks the date and time limits. In <code>planning.py</code>, <code>available_slot()</code> tests each action’s full duration and <code>choose_feasible()</code> compares the EU of the actions that fit. <strong>Apply to calendar</strong> checks availability again. For a requested exact start, a change in the winning action requires a fresh preview. Automatic scheduling checks the available slots again when applying.</p>
+<p><strong>Implementation.</strong> The form sends <code>studyStart</code> as a local HH:MM string in both preview and apply requests. An empty or omitted field selects automatic scheduling. In <code>backend/server.py</code>, <code>study_start()</code> combines the time with the planning date in America/Vancouver and checks the date and time limits. In <code>model/planning.py</code>, <code>available_slot()</code> tests each action’s full duration and <code>choose_feasible()</code> compares the EU of the actions that fit. <strong>Apply to calendar</strong> checks availability again. For a requested exact start, a change in the winning action requires a fresh preview. Automatic scheduling checks the available slots again when applying.</p>
 <p><strong>Calendar writes.</strong> The local CalDAV API reads events with REPORT and saves the chosen action with PUT. A rest day appears as an all-day event marked free. Switching between rest and study updates the same event for that exam and date.</p>
 </main><script>const el = id => document.getElementById(id);
 function showProbabilitySteps(row, days) {

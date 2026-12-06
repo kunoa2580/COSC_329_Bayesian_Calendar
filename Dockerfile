@@ -26,8 +26,13 @@ RUN set -eu; \
     python -m pip check; \
     rm -rf /tmp/wheels
 
-COPY *.py *.html *.js *.css MODEL.md bayes-net.svg ./
-COPY evidence/ ./evidence/
+COPY run.py ./
+COPY backend/ ./backend/
+COPY model/ ./model/
+COPY frontend/ ./frontend/
+COPY documentation/MODEL.md documentation/bayes-net.svg ./documentation/
+# Keep the verification commands available in the same image.
+COPY tests/ ./tests/
 RUN mkdir reproduced && chown planner:planner reproduced
 USER planner
 EXPOSE 8787

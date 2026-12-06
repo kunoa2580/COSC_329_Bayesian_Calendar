@@ -4,7 +4,7 @@ Lucas Liu, COSC 329 Learning Analytics, Winter 2026 Term 1
 
 Individual project report
 
-[Run the planner](README.md) · [Model and probability tables](MODEL.md) · [Test cases and results](TESTING.md)
+[Run the planner](../README.md) · [Model and probability tables](MODEL.md) · [Test cases and results](TESTING.md)
 
 ## 1. Purpose and outcome
 
@@ -104,7 +104,7 @@ The progression was expected. When all topics are easy, rest already gives a pas
 
 ### What changes when the calendar becomes tight?
 
-The four-hard case was repeated with different start constraints. The Bayesian scores stayed fixed. Each row below comes from a [calendar readback](evidence/calendar.csv).
+The four-hard case was repeated with different start constraints. The Bayesian scores stayed fixed. Each row below comes from a [calendar readback](../tests/evidence/calendar.csv).
 
 | Requested start | Saved plan | Explanation |
 |---|---|---|
@@ -117,7 +117,7 @@ Across all eight writes, the calendar contained exactly two entries, the exam an
 
 ### Verification
 
-The [original checks](verify.py) passed, including all 25 reference scores, the two marginal calculations across 25 stress pairs, invalid time inputs, conflict handling and the rest-day regression. A [separate reproduction script](reproduce.py) produced [60 action rows](evidence/decisions.csv) across 12 scenarios and verified eight calendar updates. The [test record](TESTING.md) specifies the criteria and distinguishes automated checks from the manual interface walkthrough.
+The [original checks](../tests/verify.py) passed, including all 25 reference scores, the two marginal calculations across 25 stress pairs, invalid time inputs, conflict handling and the rest-day regression. A [separate reproduction script](../tests/reproduce.py) produced [60 action rows](../tests/evidence/decisions.csv) across 12 scenarios and verified eight calendar updates. The [test record](TESTING.md) specifies the criteria and distinguishes automated checks from the manual interface walkthrough.
 
 ## 5. Discussion
 

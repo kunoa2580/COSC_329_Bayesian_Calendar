@@ -25,7 +25,7 @@ The dark nodes are the two query variables. The gold node is the preparation gap
 
 The four concept nodes record eight user inputs in four variables. Each topic has a **difficulty** (easy or hard) and a **mastery** rating (learning or secure). Secure means the student can solve an exam-style question on that topic unaided. For each topic, `student_evidence()` encodes its state as 2 × hard + secure, with each input equal to 0 or 1. For example, hard and still learning gives 2 × 1 + 0 = 2.
 
-| Variable in model.py | Possible values |
+| Variable in model/bayesian.py | Possible values |
 |---|---|
 | BayesNets | 0 easy/learning, 1 easy/secure, 2 hard/learning, 3 hard/secure |
 | Inference | Same four values |
@@ -116,7 +116,7 @@ Hold the chosen action, date and student reports fixed throughout these equation
 - **P(pass) = P(small gap) × P(pass | small gap) + P(substantial gap) × P(pass | substantial gap).**
 - **P(high cramming stress) = P(small gap) × P(high cramming stress | small gap) + P(substantial gap) × P(high cramming stress | substantial gap).**
 
-**Implementation.** In `model.py`, `build_model()` uses the concept counts and date to populate the gap and outcome CPTs. `high_stress_probability()` sets the probability of high cramming stress for each combination of gap, action and stress ratings. In `decide()`, pgmpy sums over the two possible gap values. The code reads the probability of state 1 from each query and passes both probabilities to `expected_utility()`. The frontend reads the selected action’s table values from the response so you can reproduce the inference by hand.
+**Implementation.** In `model/bayesian.py`, `build_model()` uses the concept counts and date to populate the gap and outcome CPTs. `high_stress_probability()` sets the probability of high cramming stress for each combination of gap, action and stress ratings. In `decide()`, pgmpy sums over the two possible gap values. The code reads the probability of state 1 from each query and passes both probabilities to `expected_utility()`. The frontend reads the selected action’s table values from the response so you can reproduce the inference by hand.
 
 ## 4. Actions and utility
 
@@ -144,12 +144,12 @@ With the same two secure topics, both stress ratings at 1, a fourteen-day prepar
 | 3 | −0.4980 | 1.2740 | 2.1600 | **2.4200** | 2.1100 |
 | 4 | −3.8624 | −1.2688 | 0.2880 | 1.1200 | **1.5120** |
 
-Selection rule: choose the action with the largest EU among those that fit the calendar. `decide()` compares unrounded EU values. `planning.py` chooses the highest-EU action that fits, with shorter actions winning exact ties. For study sessions, it prioritizes a concept still being learned, then one rated hard. Equal priorities follow the displayed concept order.
+Selection rule: choose the action with the largest EU among those that fit the calendar. `decide()` compares unrounded EU values. `model/planning.py` chooses the highest-EU action that fits, with shorter actions winning exact ties. For study sessions, it prioritizes a concept still being learned, then one rated hard. Equal priorities follow the displayed concept order.
 
 **Study start (optional).** Enter a Vancouver time on the planning day to require that exact start, to the minute. Leaving it empty uses the earliest available start on a half-hour boundary. For either option the whole session must fit after the current time, within 09:00–21:00, by the exam start and around existing events. Rest has no time requirement. If every study action is unavailable at the requested time, preview shows rest. You can choose another time before applying.
 
 For example, in the light-review scenario above, enter 15:15 on a free planning day. A 60-minute review occupies 15:15–16:15. Its EU is 3.861960. Changing the clock time on the same day only filters which action durations fit. The Bayesian network uses the calendar-day difference for soonness.
 
-**Implementation.** The form sends `studyStart` as a local HH:MM string in both preview and apply requests. An empty or omitted field selects automatic scheduling. In `server.py`, `study_start()` combines the time with the planning date in America/Vancouver and checks the date and time limits. In `planning.py`, `available_slot()` tests each action’s full duration and `choose_feasible()` compares the EU of the actions that fit. **Apply to calendar** checks availability again. For a requested exact start, a change in the winning action requires a fresh preview. Automatic scheduling checks the available slots again when applying.
+**Implementation.** The form sends `studyStart` as a local HH:MM string in both preview and apply requests. An empty or omitted field selects automatic scheduling. In `backend/server.py`, `study_start()` combines the time with the planning date in America/Vancouver and checks the date and time limits. In `model/planning.py`, `available_slot()` tests each action’s full duration and `choose_feasible()` compares the EU of the actions that fit. **Apply to calendar** checks availability again. For a requested exact start, a change in the winning action requires a fresh preview. Automatic scheduling checks the available slots again when applying.
 
 **Calendar writes.** The local CalDAV API reads events with REPORT and saves the chosen action with PUT. A rest day appears as an all-day event marked free. Switching between rest and study updates the same event for that exam and date.

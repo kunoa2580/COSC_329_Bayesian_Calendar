@@ -4,7 +4,7 @@ import base64
 import os
 import xml.etree.ElementTree as ET
 from datetime import datetime, time, timezone
-from planning import ZONE
+from model.planning import ZONE
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import UUID

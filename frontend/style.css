@@ -39,7 +39,6 @@ details{font-size:.84rem;margin:13px 0}summary{cursor:pointer;color:var(--green)
 .nav a{color:white}.wizard a,.guide a{color:var(--green)}#status:empty{display:none}.guide img{display:block;width:100%;height:auto;margin:20px 0}.guide [hidden],.wizard [hidden]{display:none}
 
 #guideFrame{border:0;width:100%;height:80vh;margin-top:12px;background:white}.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
-.guide svg{display:block;width:100%;height:auto;margin:20px 0}
 
 .wizard:has(#calendarPage:not([hidden])){max-width:1250px}
 .week-toolbar,.week-controls,.week-meta{display:flex;align-items:center;gap:10px}

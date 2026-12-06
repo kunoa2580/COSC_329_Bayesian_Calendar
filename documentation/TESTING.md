@@ -1,6 +1,6 @@
 # Test cases and results
 
-[Project report](REPORT.md) · [Setup](README.md) · [Original assertions](verify.py) · [Reproduction script](reproduce.py)
+[Project report](REPORT.md) · [Setup](../README.md) · [Original assertions](../tests/verify.py) · [Reproduction script](../tests/reproduce.py)
 
 ## Recorded run
 
@@ -8,25 +8,35 @@ The December 6, 2026 run used Linux, Python 3.12, pgmpy 1.0.0, Radicale 3.5.4, i
 
 The criteria are agreement with reference calculations, correct selection among feasible actions and correct calendar state after a write. All students and calendar entries are simulated. There are no observed exam labels from which to estimate predictive accuracy.
 
-## Reproduce the run
+## Reproduce with Docker
 
-Follow the [installation instructions](README.md), stop the running planner and leave Python assertions enabled. Run these commands from the project root.
+From the repository root, run the following commands with Docker Desktop running. The checks use a fresh calendar. The [Docker workflow](../.github/workflows/docker.yml) also compares both regenerated tables with the submitted CSVs.
+
+```sh
+docker compose build
+docker compose run --rm planner python run.py --check
+docker compose run --rm planner python -m tests.reproduce
+```
+
+## Reproduce directly with Python
+
+Follow the [installation instructions](../README.md), stop the running planner and leave Python assertions enabled. Run these commands from the project root.
 
 ```bash
 .venv/bin/python run.py --check
-.venv/bin/python reproduce.py
-diff evidence/decisions.csv reproduced/decisions.csv
-diff evidence/calendar.csv reproduced/calendar.csv
+.venv/bin/python -m tests.reproduce
+diff tests/evidence/decisions.csv reproduced/decisions.csv
+diff tests/evidence/calendar.csv reproduced/calendar.csv
 ```
 
 The first command should print five model passes and a CalDAV pass after the server logs. The second should report 60 action calculations and eight calendar cases. Both comparisons should produce no differences on the recorded setup. On Windows, use the virtual environment’s Windows Python path and compare the two pairs of CSVs in an editor. If numerical libraries differ, compare probabilities and scores numerically and check the same winners. Dates and generated event identifiers are intentionally excluded from the CSVs so the tests can run on another day.
 
 ## Inputs and evidence
 
-- [Model parameters](MODEL.md) and [model.py](model.py) contain the complete handcrafted tables. No files need to be downloaded separately.
-- [decisions.csv](evidence/decisions.csv) records each input, duration, gap probability, both query results, expected utility and whether the action wins with free time. Each four-bit field follows Bayes nets, Inference, Utility, Decision trees. A 1 means hard or secure in its respective field. The CSV stores numerical outputs to at most ten decimal places.
-- [calendar.csv](evidence/calendar.csv) records the unconstrained winner, selected action, saved title and local interval, minutes reserved, identifier consistency and event count. The script reads back each entry from the service. The next midnight is the exclusive end of an all-day rest event.
-- [verify.py](verify.py) contains all original fixtures, reference scores, invalid inputs and assertions. [reproduce.py](reproduce.py) adds the report comparisons and records their outputs. It uses the original launcher with a test callback in place of opening the interface. The application code and probability tables are unchanged.
+- [Model parameters](MODEL.md) and [bayesian.py](../model/bayesian.py) contain the complete handcrafted tables. No files need to be downloaded separately.
+- [decisions.csv](../tests/evidence/decisions.csv) records each input, duration, gap probability, both query results, expected utility and whether the action wins with free time. Each four-bit field follows Bayes nets, Inference, Utility, Decision trees. A 1 means hard or secure in its respective field. The CSV stores numerical outputs to at most ten decimal places.
+- [calendar.csv](../tests/evidence/calendar.csv) records the unconstrained winner, selected action, saved title and local interval, minutes reserved, identifier consistency and event count. The script reads back each entry from the service. The next midnight is the exclusive end of an all-day rest event.
+- [verify.py](../tests/verify.py) contains all original fixtures, reference scores, invalid inputs and assertions. [reproduce.py](../tests/reproduce.py) adds the report comparisons and records their outputs. It uses the original launcher with a test callback in place of opening the interface. The application code and probability tables are unchanged.
 
 ## Original model checks
 
@@ -75,7 +85,7 @@ For the eight calendar cases, the script creates a fresh 17:00 exam 14 days ahea
 
 These are reproducible visual checks. The automated results above cover model and calendar behaviour. Browser rendering was not separately verified in this run.
 
-1. Follow the [README demonstration](README.md). Check that the highlighted row agrees with the recommendation and that an unavailable action shows **No slot**.
+1. Follow the [README demonstration](../README.md). Check that the highlighted row agrees with the recommendation and that an unavailable action shows **No slot**.
 2. Open **Model guide** after generating a plan. Compare its inputs and utility with the chosen row, allowing for display rounding.
 3. Switch from review to rest and apply. Verify that rest appears above the weekly grid and the old timed block disappears. Navigate away and back to check the saved calendar.
 4. Refresh the browser while the services run and reopen **Local calendar**. Events should remain. Stop and relaunch the program. The new calendar should be empty.

@@ -1,13 +1,13 @@
-"""Run 'bash Start.command --check' with the planner stopped (temporary calendar)."""
+"""Run 'python run.py --check' with the planner stopped (temporary calendar)."""
 
 from datetime import datetime, time, timedelta
 from math import isclose
 from uuid import uuid4
 
-import calendar_api as calendar
-from model import ACTIONS, MINUTES, build_model, decide, preparation_pressure
-from planning import ZONE
-from server import run_action
+from backend import calendar_api as calendar
+from model.bayesian import ACTIONS, MINUTES, build_model, decide, preparation_pressure
+from model.planning import ZONE
+from backend.server import run_action
 
 
 def check_stack():
@@ -102,7 +102,7 @@ def check_stack():
     ics = calendar.request("GET", calendar.COLLECTION + session_id + ".ics")
     assert b"TRANSP:TRANSPARENT" in ics and b"DTSTART;VALUE=DATE:" in ics
     assert any(e["uid"] == exam for e in entries)
-    from planning import available_slot
+    from model.planning import available_slot
     assert available_slot(day, start, 60, entries, "another-exam", now).hour == 9
 
     busy = datetime.combine(day, time(9), ZONE)
