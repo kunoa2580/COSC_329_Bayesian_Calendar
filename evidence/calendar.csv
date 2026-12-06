@@ -1,0 +1,9 @@
+hard_count,requested_start,unconstrained,selected,saved_title,start_local,end_local,minutes_reserved,same_plan_uid,event_count
+0,automatic,Rest day,Rest day,Rest day · Course exam,all day,next midnight,0,True,2
+1,automatic,Retrieval quiz,Retrieval quiz,Retrieval quiz · Bayes nets · Course exam,09:00,09:30,30,True,2
+2,automatic,Light review,Light review,Light review · Bayes nets · Course exam,09:00,10:00,60,True,2
+3,automatic,Timed mock exam,Timed mock exam,Timed mock exam · Bayes nets · Course exam,09:00,10:30,90,True,2
+4,automatic,Intensive study,Intensive study,Intensive study · Bayes nets · Course exam,09:00,14:00,300,True,2
+4,16:00,Intensive study,Light review,Light review · Bayes nets · Course exam,16:00,17:00,60,True,2
+4,16:30,Intensive study,Retrieval quiz,Retrieval quiz · Bayes nets · Course exam,16:30,17:00,30,True,2
+4,16:45,Intensive study,Rest day,Rest day · Course exam,all day,next midnight,0,True,2

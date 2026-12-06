@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Planner · COSC 329</title><link rel="stylesheet" href="/style.css"><script defer src="/ui.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<div class="project-credit"><span class="brand">Study Planner</span><span class="student-name">Lucas Liu</span></div>
+<nav><a href="#guide">Model guide</a> <a href="#calendar">Local calendar</a></nav></div></header>
+<main class="wrap wizard">
+<nav class="step-nav" aria-label="Study planning steps"><ol>
+<li><a href="#exam" aria-current="step"><span>1</span> Exam start</a></li>
+<li><a href="#mastery"><span>2</span> Current Topic Mastery</a></li>
+<li><a href="#decision"><span>3</span> My decision</a></li>
+</ol></nav>
+<div id="status" role="status" aria-live="polite"></div>
+<section id="examPage" class="panel"><h1 tabindex="-1">When does your exam start?</h1>
+<p>Plan your study time to ease last-minute cramming stress.</p>
+<form id="examForm"><label>Exam start date and time<input id="examStart" type="datetime-local" required></label>
+<small>Vancouver time. Preparation time is calculated automatically.</small><button class="primary">Save exam &amp; continue</button></form></section>
+<section id="masteryPage" class="panel" hidden><h1 tabindex="-1">Current Topic Mastery</h1>
+<p id="countdown"></p><form id="masteryForm"><label>Load demo cases<select id="preset"><option value="custom">Custom inputs</option><option value="0">All easy</option><option value="1">One hard</option><option value="2">Two hard</option><option value="3">Three hard</option><option value="4">Four hard</option><option value="5">Struggling student</option><option value="6">Advanced student</option></select></label>
+<div class="concepts"><span>Concept</span><span>Difficulty</span><span>Mastery</span>
+<b>Bayes nets</b><select id="h0" aria-label="Bayes nets difficulty"><option value="0">Easy</option><option value="1">Hard</option></select><select id="m0" aria-label="Bayes nets mastery"><option value="0">Learning</option><option value="1">Secure</option></select>
+<b>Inference</b><select id="h1" aria-label="Inference difficulty"><option value="0">Easy</option><option value="1">Hard</option></select><select id="m1" aria-label="Inference mastery"><option value="0">Learning</option><option value="1">Secure</option></select>
+<b>Utility</b><select id="h2" aria-label="Utility difficulty"><option value="0">Easy</option><option value="1">Hard</option></select><select id="m2" aria-label="Utility mastery"><option value="0">Learning</option><option value="1" selected>Secure</option></select>
+<b>Decision trees</b><select id="h3" aria-label="Decision trees difficulty"><option value="0">Easy</option><option value="1">Hard</option></select><select id="m3" aria-label="Decision trees mastery"><option value="0">Learning</option><option value="1" selected>Secure</option></select></div>
+<small>Secure means you can solve an exam-style problem unaided.</small>
+<div class="twocol"><label>Current overall stress<select id="stress"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3">3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label>
+<label>Current cramming stress<select id="cram"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3">3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label></div>
+<small>Rate general stress and the pressure you already feel about last-minute study. The scale from 0 to 1 has five equal intervals of width 0.2. Ratings 1–5 have upper values of 0.2, 0.4, 0.6, 0.8 and 1.0.</small>
+<label>High-stress penalty<select id="cost"></select></label>
+<div class="twocol"><label>Planning day<input type="date" required id="day"></label>
+<label>Study start (optional)<input type="time" id="studyStart" min="09:00" max="20:59" step="60" aria-describedby="studyStartHint"></label></div>
+<small id="studyStartHint">Choose an exact start in Vancouver time, or leave it empty for the earliest available slot. Sessions must finish by 21:00 and before or at the exam start.</small>
+
+<p id="examNeeded" class="muted" hidden><a href="#exam">Save your exam start</a> to generate a plan with these inputs.</p>
+<div class="actions"><a href="#exam">Back to exam</a><button id="generate" class="primary">Generate study plan</button></div></form></section>
+<section id="decisionPage" class="panel" hidden><h1 tabindex="-1">My decision</h1>
+<p id="decisionEmpty" hidden></p>
+<div id="decisionResult" hidden><div class="decision"><h2 id="choice"></h2><p id="reason"></p></div>
+<div class="table-scroll"><table class="comparison"><caption>Five study actions</caption><thead><tr><th>Action</th><th>EU calculation</th><th>EU</th><th>Session time</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="actions"><a href="#mastery">Edit inputs</a><button id="apply" class="primary">Apply to calendar</button></div></div></section>
+<section id="guidePage" hidden><a id="guideBack" href="#exam">Back to planner</a><h1 tabindex="-1" class="visually-hidden">Model guide</h1><iframe id="guideFrame" title="Study planner model guide"></iframe></section>
+<section id="calendarPage" class="panel" hidden><h1 tabindex="-1">Local calendar</h1>
+<div class="week-toolbar"><h2 id="weekRange" aria-live="polite"></h2><div class="week-controls">
+<button id="prevWeek" aria-label="Previous week">‹</button><button id="thisWeek">Today</button><button id="nextWeek" aria-label="Next week">›</button></div></div>
+<div class="week-meta"><span>Vancouver time</span><span class="key-study">Study session</span><span class="key-exam">Exam</span></div>
+<p id="weekMessage" class="muted" role="status"></p>
+<div id="weekScroll" class="week-scroll" tabindex="0" aria-label="Weekly calendar, scroll for all days and hours">
+<div id="weekGrid" class="week-grid"></div></div>
+<a id="returnLink" href="#exam">Back to planner</a></section>
+</main></body></html>

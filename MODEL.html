@@ -1,0 +1,535 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study planner · Model guide</title><link rel="stylesheet" href="style.css"></head><body><main class="wrap guide"><a href="MODEL.md" download>Download Markdown guide</a><h1>Bayesian study planner · Model guide</h1>
+<p>The goal is to ease high cramming stress before an exam while giving the student a good chance of passing. Each action earns a benefit for passing and a penalty for high cramming stress. A shorter review or a rest day can therefore score higher than intensive study.</p>
+<h2>How the planner reaches a decision</h2><section id="livePlan" hidden><section class="derivation" aria-labelledby="derivation-title">
+<h3 id="derivation-title">Calculations for your plan</h3>
+<label for="traceAction">Show calculation for</label><select id="traceAction"></select>
+<ol>
+<li><strong>Calculate soonness</strong><p id="timingMath"></p></li>
+<li><strong>Estimate the preparation gap</strong><p id="gapEvidence"></p></li>
+<li><strong>Look up the outcomes for this action</strong><p id="lookupEvidence"></p>
+<div class="table-scroll"><table><caption>Probabilities for the selected action and ratings</caption><thead><tr><th>Gap</th><th>P(pass | gap)</th><th>P(high cramming stress | gap)</th></tr></thead><tbody id="traceCells"></tbody></table></div>
+<details><summary>How the model gets each table value</summary><p>Day in the preparation period means either the first day of preparation or exam day. P(pass | gap) = (1 − u) × first-day probability + u × exam-day probability.</p><p>Combined current stress level uses both ratings. For each day, weight the lowest row (both ratings 1/5) and the highest row (both ratings 5/5) using m. Then use soonness u to weight the results for the two days.</p><div id="anchorMath"></div></details></li>
+<li><strong>Weight both possible gaps</strong><p>You rated each concept. The model uses those ratings to estimate how much preparation you still need. The probability of each gap is a weight in the sum. Read “|” as “given” and keep the selected action, date and ratings fixed.</p>
+<p>P(pass) = P(small gap) × P(pass | small gap) + P(substantial gap) × P(pass | substantial gap)</p><p id="passMath" class="equation"></p>
+<p>P(high cramming stress) = P(small gap) × P(high cramming stress | small gap) + P(substantial gap) × P(high cramming stress | substantial gap)</p><p id="stressMath" class="equation"></p></li>
+<li><strong>Compute expected utility</strong><p>EU(action) = 10 × P(pass) − stress penalty × P(high cramming stress)</p><p id="euMath" class="equation"></p></li>
+</ol></section></section>
+<p>For example, save an exam ten calendar days from today. On <strong>Current Topic Mastery</strong>, load <strong>Two hard</strong>, choose a planning day two days before the exam, and set overall stress to 3/5 and cramming stress to 4/5. Consider light review at penalty 8.</p>
+<ol>
+<li><strong>Inputs.</strong> Soonness u = 1 − D/T = 1 − 2/10 = .8. The gap table gives P(substantial gap) = GAP_HIGH[2][2] = .46 and P(small gap) = 1 − .46 = .54. The assigned rating values are 3/5 = .60 and 4/5 = .80. To find the combined current stress level, use c = (3 − 1)/4 = .50 and r = (4 − 1)/4 = .75. Their mean m = (.50 + .75)/2 = .625.</li>
+<li><strong>Passing within each gap.</strong> P(pass | gap) = (1 − u) × first-day value + u × exam-day value. Under a small gap this gives .2 × .97 + .8 × .96 = .962. Under a substantial gap it gives .2 × .74 + .8 × .52 = .564.</li>
+<li><strong>Overall passing probability.</strong> P(pass) = P(small gap) × P(pass | small gap) + P(substantial gap) × P(pass | substantial gap) = .54 × .962 + .46 × .564 = .519480 + .259440 = <strong>.778920</strong>.</li>
+<li><strong>High cramming stress within each gap.</strong> Under a small gap, first-day risk = .375 × .16 + .625 × .33 = .26625 and exam-day risk = .375 × .30 + .625 × .42 = .375. Weighting by time gives .2 × .26625 + .8 × .375 = .35325. Under a substantial gap, first-day risk = .375 × .35 + .625 × .53 = .4625 and exam-day risk = .375 × .65 + .625 × .73 = .70. Weighting by time gives .2 × .4625 + .8 × .70 = .65250.</li>
+<li><strong>Overall high cramming stress.</strong> P(high) = P(small gap) × P(high | small gap) + P(substantial gap) × P(high | substantial gap) = .54 × .35325 + .46 × .65250 = .190755 + .300150 = <strong>.490905</strong>.</li>
+<li><strong>Score and choose.</strong> EU(review) = 10 × P(pass) − w × P(high) = 10 × .778920 − 8 × .490905 = <strong>3.861960</strong>. With free calendar space the model selects review. Its closest competitor is the retrieval quiz at 3.710840.</li>
+</ol>
+<h2>How the Bayesian network is built</h2>
+<p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 394" role="img">
+  <title>Bayesian network for exam success and cramming stress</title>
+  <desc>Directed edges: BayesNets to Gap, Inference to Gap, Utility to Gap, DecisionTrees to Gap, Gap to Pass, Action to Pass, Gap to CramStress, ReportedCram to CramStress, StressNow to CramStress, Action to CramStress.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#45675e" />
+    </marker>
+  </defs>
+  <line x1="127.99037026777007" y1="63.45003390658466" x2="282.00962973222994" y2="129.54996609341535" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="BayesNets" data-to="Gap" />
+  <line x1="262.3383751373256" y1="67.32315798930674" x2="307.6616248626744" y2="125.67684201069326" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Inference" data-to="Gap" />
+  <line x1="387.6616248626744" y1="67.32315798930674" x2="342.3383751373256" y2="125.67684201069326" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Utility" data-to="Gap" />
+  <line x1="522.0096297322299" y1="63.45003390658466" x2="367.99037026777006" y2="129.54996609341535" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="DecisionTrees" data-to="Gap" />
+  <line x1="282.8831555411232" y1="166.654492751192" x2="148.1168444588768" y2="226.345507248808" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Gap" data-to="Pass" />
+  <line x1="282.5960950505992" y1="322.4119868714955" x2="148.4039049494008" y2="263.5880131285045" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Action" data-to="Pass" />
+  <line x1="365.0155152356951" y1="167.12071417666218" x2="487.9844847643049" y2="225.87928582333782" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Gap" data-to="CramStress" />
+  <line x1="674.4038671465554" y1="321.38462633733326" x2="565.5961328534446" y2="264.61537366266674" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="ReportedCram" data-to="CramStress" />
+  <line x1="675.2428151261682" y1="165.77696360059429" x2="564.7571848738318" y2="225.22303639940571" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="StressNow" data-to="CramStress" />
+  <line x1="365.3022052953495" y1="321.9408290228889" x2="487.6977947046505" y2="264.0591709771111" stroke="#45675e" stroke-width="2" marker-end="url(#arrow)" data-from="Action" data-to="CramStress" />
+  <ellipse cx="85" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="85" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">BayesNets</text>
+  <ellipse cx="245" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="245" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Inference</text>
+  <ellipse cx="405" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="405" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Utility</text>
+  <ellipse cx="565" cy="45" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="565" y="50" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">DecisionTrees</text>
+  <ellipse cx="325" cy="148" rx="72" ry="23" fill="#fff2d5" stroke="#46645a" />
+  <text x="325" y="153" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Gap</text>
+  <ellipse cx="325" cy="341" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="325" y="346" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Action</text>
+  <ellipse cx="106" cy="245" rx="72" ry="23" fill="#155547" stroke="#46645a" />
+  <text x="106" y="250" fill="white" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">Pass</text>
+  <ellipse cx="528" cy="245" rx="72" ry="23" fill="#155547" stroke="#46645a" />
+  <text x="528" y="250" fill="white" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">CramStress</text>
+  <ellipse cx="712" cy="146" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="712" y="151" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">StressNow</text>
+  <ellipse cx="712" cy="341" rx="72" ry="23" fill="#eaf3ed" stroke="#46645a" />
+  <text x="712" y="346" fill="#193f36" text-anchor="middle" font-family="Arial, sans-serif" font-size="16">ReportedCram</text>
+</svg></p>
+<p>Each arrow points from a parent variable to a child whose probabilities depend on it. The four concept variables point to <strong>Gap</strong>. <strong>Gap</strong> and <strong>Action</strong> each point to <strong>Pass</strong> and <strong>CramStress</strong>. <strong>StressNow</strong> and <strong>ReportedCram</strong> also point to <strong>CramStress</strong>. There are ten variables and ten directed edges.</p>
+<p>The dark nodes are the two query variables. The gold node is the preparation gap estimated from the concept ratings. <strong>Utility</strong> at the top is the course topic the student rates. The expected utility calculation uses the two query results after inference. The preparation date sets the CPT values before inference.</p>
+<h2>1. Variables</h2>
+<p>The four concept nodes record eight user inputs in four variables. Each topic has a <strong>difficulty</strong> (easy or hard) and a <strong>mastery</strong> rating (learning or secure). Secure means the student can solve an exam-style question on that topic unaided. For each topic, <code>student_evidence()</code> encodes its state as 2 × hard + secure, with each input equal to 0 or 1. For example, hard and still learning gives 2 × 1 + 0 = 2.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Variable in model.py</th>
+<th>Possible values</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BayesNets</td>
+<td>0 easy/learning, 1 easy/secure, 2 hard/learning, 3 hard/secure</td>
+</tr>
+<tr>
+<td>Inference</td>
+<td>Same four values</td>
+</tr>
+<tr>
+<td>Utility</td>
+<td>Same four values</td>
+</tr>
+<tr>
+<td>DecisionTrees</td>
+<td>Same four values</td>
+</tr>
+<tr>
+<td>StressNow</td>
+<td>Current overall stress, 1 (very low) through 5 (very high)</td>
+</tr>
+<tr>
+<td>ReportedCram</td>
+<td>Current cramming stress, 1 (very low) through 5 (very high)</td>
+</tr>
+<tr>
+<td>Action</td>
+<td>0 rest, 1 quiz, 2 review, 3 mock exam, 4 intensive study</td>
+</tr>
+<tr>
+<td>Gap</td>
+<td>0 small, 1 substantial</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>0 fail, 1 pass</td>
+</tr>
+<tr>
+<td>CramStress</td>
+<td>High cramming stress by exam time, 0 false or 1 true</td>
+</tr>
+</tbody></table></div>
+<h3>Two stress ratings</h3>
+<p>Current overall stress and current cramming stress are <strong>observed variables</strong>. The user chooses a rating for each. The five levels divide the scale from 0 to 1 into equal intervals. Each interval has width 0.2, so the five widths add up to 1. The value assigned to a rating is the upper end of its interval. For example, rating 4 has value 4/5 = 0.8.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">User rating</th>
+<th>Meaning</th>
+<th>Interval</th>
+<th align="right">Assigned value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>Very low</td>
+<td>[0, 0.2]</td>
+<td align="right">.2</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Low</td>
+<td>(0.2, 0.4]</td>
+<td align="right">.4</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Moderate</td>
+<td>(0.4, 0.6]</td>
+<td align="right">.6</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>High</td>
+<td>(0.6, 0.8]</td>
+<td align="right">.8</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>Very high</td>
+<td>(0.8, 1]</td>
+<td align="right">1.0</td>
+</tr>
+</tbody></table></div>
+<h3>Timing from the preparation window</h3>
+<p>Let T be the total calendar days from the start of preparation to the exam and D the calendar-day difference from the selected study day to the exam, in Vancouver time. The remaining fraction is D/T. <strong>Soonness u = 1 − D/T</strong> increases from 0 at the preparation start to 1 on exam day. With two days left, a four-day window gives u = .50 and a twenty-day window gives u = .90. Fractional values are used directly. This date-derived parameter sets the outcome CPTs when building the network and adds no node.</p>
+<p>D must lie between 0 and T. A zero-day window is valid on exam day and sets u = 1. The scheduler still enforces the actual exam time. The first page calculates the countdown as exam start time minus the current time. For the network, T counts Vancouver calendar dates from first setup to the exam. CalDAV stores T so returning tomorrow preserves the original starting day. When reopening an exam, the frontend reads its saved window. For an older exam with no saved window, or a window too short to include today, it saves the current calendar-day difference.</p>
+<h2>2. Probability tables</h2>
+<p>A conditional probability table (CPT) gives the probability of each value of a variable for each combination of its parents’ values. The study planner uses handcrafted probabilities. Each topic starts with probability ¼ for each possible value. Each stress input and action starts with probability ⅕ for each possible value. The user supplies the topic and stress evidence, and the planner evaluates one action at a time.</p>
+<h3>GAP_HIGH — probability of a substantial preparation gap</h3>
+<p>Read <strong>down</strong> to select how many topics are secure and <strong>across</strong> to select how many are hard. One topic can contribute to both counts. The four subjects have equal weight in this CPT.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">Secure topics</th>
+<th align="right">0 hard</th>
+<th align="right">1 hard</th>
+<th align="right">2 hard</th>
+<th align="right">3 hard</th>
+<th align="right">4 hard</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right">.52</td>
+<td align="right">.66</td>
+<td align="right">.79</td>
+<td align="right">.91</td>
+<td align="right">.99</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">.24</td>
+<td align="right">.42</td>
+<td align="right">.61</td>
+<td align="right">.81</td>
+<td align="right">.98</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">.05</td>
+<td align="right">.24</td>
+<td align="right">.46</td>
+<td align="right">.70</td>
+<td align="right">.96</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right">.03</td>
+<td align="right">.13</td>
+<td align="right">.26</td>
+<td align="right">.47</td>
+<td align="right">.70</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">.02</td>
+<td align="right">.04</td>
+<td align="right">.08</td>
+<td align="right">.13</td>
+<td align="right">.20</td>
+</tr>
+</tbody></table></div>
+<p>More difficulty increases the assumed chance of a substantial gap. More mastery lowers it. For example, at two hard topics, the probability falls from .79 with zero secure to .46 with two secure. The code expands the lookup into all 256 combinations of the four topic nodes. For each combination, the probability of a small gap is one minus the displayed value.</p>
+<h3>PASS_ANCHORS — passing under each action</h3>
+<p>Read the action column down the two rows for the same gap. The first row uses the first day of preparation and the second uses exam day. For the chosen action and gap, <strong>P(pass given gap) = (1 − u) × first-day value + u × exam-day value</strong>. A substantial gap makes losing preparation time more consequential.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Day in the preparation period</th>
+<th align="right">Rest</th>
+<th align="right">Quiz</th>
+<th align="right">Review</th>
+<th align="right">Mock exam</th>
+<th align="right">Intensive</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small</td>
+<td>First day of preparation</td>
+<td align="right">.94</td>
+<td align="right">.95</td>
+<td align="right">.97</td>
+<td align="right">.98</td>
+<td align="right">.99</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>Exam day</td>
+<td align="right">.92</td>
+<td align="right">.94</td>
+<td align="right">.96</td>
+<td align="right">.96</td>
+<td align="right">.98</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>First day of preparation</td>
+<td align="right">.50</td>
+<td align="right">.62</td>
+<td align="right">.74</td>
+<td align="right">.82</td>
+<td align="right">.90</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>Exam day</td>
+<td align="right">.25</td>
+<td align="right">.41</td>
+<td align="right">.52</td>
+<td align="right">.70</td>
+<td align="right">.87</td>
+</tr>
+</tbody></table></div>
+<h3>CRAM_ANCHORS — probability of high cramming stress</h3>
+<p><strong>Day in the preparation period</strong> tells you when the student would take the action. <strong>Combined current stress level</strong> refers to the two inputs the student reports before taking that action (current overall stress and current cramming stress). The lowest row uses 1/5 for both inputs. The highest row uses 5/5 for both. Each action column gives the probability of high cramming stress <strong>by exam time</strong>.</p>
+<p>For other ratings, calculate c = (overall rating − 1)/4 and r = (cramming rating − 1)/4. Their mean m = (c + r)/2 gives equal weight to the two ratings. For example, ratings of 2/5 and 4/5 give m = (.25 + .75)/2 = .50, halfway between the lowest and highest rows.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Day in the preparation period</th>
+<th>Combined current stress level</th>
+<th align="right">Rest</th>
+<th align="right">Quiz</th>
+<th align="right">Review</th>
+<th align="right">Mock exam</th>
+<th align="right">Intensive</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small</td>
+<td>First day of preparation</td>
+<td>Lowest (both ratings 1/5)</td>
+<td align="right">.05</td>
+<td align="right">.09</td>
+<td align="right">.16</td>
+<td align="right">.32</td>
+<td align="right">.62</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>First day of preparation</td>
+<td>Highest (both ratings 5/5)</td>
+<td align="right">.11</td>
+<td align="right">.15</td>
+<td align="right">.33</td>
+<td align="right">.52</td>
+<td align="right">.83</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>Exam day</td>
+<td>Lowest (both ratings 1/5)</td>
+<td align="right">.08</td>
+<td align="right">.16</td>
+<td align="right">.30</td>
+<td align="right">.46</td>
+<td align="right">.76</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>Exam day</td>
+<td>Highest (both ratings 5/5)</td>
+<td align="right">.16</td>
+<td align="right">.24</td>
+<td align="right">.42</td>
+<td align="right">.65</td>
+<td align="right">.92</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>First day of preparation</td>
+<td>Lowest (both ratings 1/5)</td>
+<td align="right">.62</td>
+<td align="right">.46</td>
+<td align="right">.35</td>
+<td align="right">.43</td>
+<td align="right">.68</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>First day of preparation</td>
+<td>Highest (both ratings 5/5)</td>
+<td align="right">.72</td>
+<td align="right">.57</td>
+<td align="right">.53</td>
+<td align="right">.64</td>
+<td align="right">.85</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>Exam day</td>
+<td>Lowest (both ratings 1/5)</td>
+<td align="right">.86</td>
+<td align="right">.72</td>
+<td align="right">.65</td>
+<td align="right">.76</td>
+<td align="right">.91</td>
+</tr>
+<tr>
+<td>Substantial</td>
+<td>Exam day</td>
+<td>Highest (both ratings 5/5)</td>
+<td align="right">.93</td>
+<td align="right">.78</td>
+<td align="right">.73</td>
+<td align="right">.86</td>
+<td align="right">.98</td>
+</tr>
+</tbody></table></div>
+<p>For each of the two days, use the same action column and calculate risk = (1 − m) × value in the lowest row + m × value in the highest row. For example, for light review on the first day with a small gap and m = .50, the risk is .50 × .16 + .50 × .33 = .245. For the actual planning date, use h = (1 − u) × first-day risk + u × exam-day risk. Rest can reduce pressure for a prepared student, while unfinished work can make rest costly near the exam. Intensive study has its own workload cost.</p>
+<p>The two values in each column of the CramStress CPT are P(false) = 1 − h and P(true) = h. Here “true” means the student experiences high or very high cramming stress by exam time.</p>
+<h2>3. Inference</h2>
+<p><strong>Inference task.</strong> Fix the date-specific CPTs, four concept states, both self-reported stress ratings and one candidate action. Query <strong>Pass</strong> (fail/pass) and <strong>CramStress</strong> (high cramming stress, false/true). Use pgmpy’s built-in junction tree inference algorithm, <code>BeliefPropagation</code>, to query each marginal probability given the evidence. Repeat for all five actions. Only the stress query needs the two observed stress ratings because their sole child is CramStress.</p>
+<p>Hold the chosen action, date and student reports fixed throughout these equations. The vertical bar means “given.” P(pass | small gap) is the pass probability from the small-gap row for that action and date. P(pass | substantial gap) comes from the other row. The four concept reports are observed. The overall preparation gap is inferred because the student supplies those reports without directly selecting a gap state.</p>
+<ul>
+<li>P(substantial gap) = GAP_HIGH[number secure][number hard]. P(small gap) = 1 − P(substantial gap).</li>
+<li><strong>P(pass) = P(small gap) × P(pass | small gap) + P(substantial gap) × P(pass | substantial gap).</strong></li>
+<li><strong>P(high cramming stress) = P(small gap) × P(high cramming stress | small gap) + P(substantial gap) × P(high cramming stress | substantial gap).</strong></li>
+</ul>
+<p><strong>Implementation.</strong> In <code>model.py</code>, <code>build_model()</code> uses the concept counts and date to populate the gap and outcome CPTs. <code>high_stress_probability()</code> sets the probability of high cramming stress for each combination of gap, action and stress ratings. In <code>decide()</code>, pgmpy sums over the two possible gap values. The code reads the probability of state 1 from each query and passes both probabilities to <code>expected_utility()</code>. The frontend reads the selected action’s table values from the response so you can reproduce the inference by hand.</p>
+<h2>4. Actions and utility</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">Action state</th>
+<th>Action</th>
+<th>Calendar effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>Rest day</td>
+<td>Add an all-day rest event and free this exam’s study slot</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Retrieval quiz</td>
+<td>30 minutes answering questions from memory and checking errors</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Light review</td>
+<td>60 minutes reviewing notes and worked examples</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Timed mock exam</td>
+<td>90 minutes completing and grading exam-style problems</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>Intensive study</td>
+<td>One five-hour study block</td>
+</tr>
+</tbody></table></div>
+<p>For a realized outcome, <strong>U = 10 × pass − w × high cramming stress</strong>, with each outcome encoded 0 or 1. The student sets the stress penalty <em>w</em> between 1 and 10. At the default <em>w</em> = 8, failing with low stress earns 0, failing with high stress earns −8, passing with low stress earns 10, and passing with high stress earns 2.</p>
+<p>Taking the expectation gives <strong>EU(a) = 10 × P(pass given a and evidence) − w × P(high cramming stress given a and evidence)</strong>. Because the utility is additive, these two marginal probabilities suffice even when passing and stress are dependent. Changing <em>w</em> changes the scores. The predicted probabilities come from the Bayesian network and do not depend on <em>w</em>.</p>
+<h2>5. Calendar and demonstration</h2>
+<p>With the same two secure topics, both stress ratings at 1, a fourteen-day preparation window, zero days remaining, penalty 8 and an available study window, changing only the difficulty ratings produces the following scores. The cells in bold are the selected actions.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th align="right">Hard topics</th>
+<th align="right">Rest</th>
+<th align="right">Quiz</th>
+<th align="right">Review</th>
+<th align="right">Mock exam</th>
+<th align="right">Intensive</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td align="right"><strong>7.9130</strong></td>
+<td align="right">7.6310</td>
+<td align="right">6.8400</td>
+<td align="right">5.6700</td>
+<td align="right">3.6050</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td align="right">5.4544</td>
+<td align="right"><strong>5.7728</strong></td>
+<td align="right">5.4720</td>
+<td align="right">4.7200</td>
+<td align="right">3.1680</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td align="right">2.6076</td>
+<td align="right">3.6212</td>
+<td align="right"><strong>3.8880</strong></td>
+<td align="right">3.6200</td>
+<td align="right">2.6620</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td align="right">−0.4980</td>
+<td align="right">1.2740</td>
+<td align="right">2.1600</td>
+<td align="right"><strong>2.4200</strong></td>
+<td align="right">2.1100</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td align="right">−3.8624</td>
+<td align="right">−1.2688</td>
+<td align="right">0.2880</td>
+<td align="right">1.1200</td>
+<td align="right"><strong>1.5120</strong></td>
+</tr>
+</tbody></table></div>
+<p>Selection rule: choose the action with the largest EU among those that fit the calendar. <code>decide()</code> compares unrounded EU values. <code>planning.py</code> chooses the highest-EU action that fits, with shorter actions winning exact ties. For study sessions, it prioritizes a concept still being learned, then one rated hard. Equal priorities follow the displayed concept order.</p>
+<p><strong>Study start (optional).</strong> Enter a Vancouver time on the planning day to require that exact start, to the minute. Leaving it empty uses the earliest available start on a half-hour boundary. For either option the whole session must fit after the current time, within 09:00–21:00, by the exam start and around existing events. Rest has no time requirement. If every study action is unavailable at the requested time, preview shows rest. You can choose another time before applying.</p>
+<p>For example, in the light-review scenario above, enter 15:15 on a free planning day. A 60-minute review occupies 15:15–16:15. Its EU is 3.861960. Changing the clock time on the same day only filters which action durations fit. The Bayesian network uses the calendar-day difference for soonness.</p>
+<p><strong>Implementation.</strong> The form sends <code>studyStart</code> as a local HH:MM string in both preview and apply requests. An empty or omitted field selects automatic scheduling. In <code>server.py</code>, <code>study_start()</code> combines the time with the planning date in America/Vancouver and checks the date and time limits. In <code>planning.py</code>, <code>available_slot()</code> tests each action’s full duration and <code>choose_feasible()</code> compares the EU of the actions that fit. <strong>Apply to calendar</strong> checks availability again. For a requested exact start, a change in the winning action requires a fresh preview. Automatic scheduling checks the available slots again when applying.</p>
+<p><strong>Calendar writes.</strong> The local CalDAV API reads events with REPORT and saves the chosen action with PUT. A rest day appears as an all-day event marked free. Switching between rest and study updates the same event for that exam and date.</p>
+</main><script>const el = id => document.getElementById(id);
+function showProbabilitySteps(row, days) {
+    const trace = row.trace;
+    const large = trace.gap_high;
+    const small = 1 - large;
+    el("timingMath").textContent = trace.total_days === 0
+        ? "Exam-day-only preparation: 0 days remaining, soonness = 1."
+        : `1 − days remaining / total preparation days = 1 − ${days} / ${trace.total_days} ≈ ${trace.pressure.toFixed(4)}. The model uses this ratio to weight the values for the first day of preparation and exam day.`;
+    el("gapEvidence").textContent = `The gap CPT entry for ${trace.secure} secure and ${trace.hard} hard concepts gives P(substantial gap) = ${large.toFixed(2)}. P(small gap) = 1 − ${large.toFixed(2)} = ${small.toFixed(2)}.`;
+    const current = (trace.stress_now - 1) / 4;
+    const cram = (trace.cram_now - 1) / 4;
+    const m = (current + cram) / 2;
+    const u = trace.pressure;
+    el("lookupEvidence").textContent = `Use the “${row.name}” column. The upper values of the rating intervals are ${trace.stress_now}/5 = ${trace.stress_now/5} for overall stress and ${trace.cram_now}/5 = ${trace.cram_now/5} for current cramming stress. To calculate the weight for the combined current stress level, use c = (${trace.stress_now} − 1)/4 = ${current}, r = (${trace.cram_now} − 1)/4 = ${cram}, and m = (c + r)/2 = ${m}.`;
+    el("traceCells").replaceChildren();
+    el("anchorMath").replaceChildren();
+    function line(parent, text) {
+        const p = document.createElement("p");
+        p.textContent = text;
+        el(parent).append(p);
+    }
+    const fmt = value => Number(value.toFixed(6));
+    function blendTerms(first, last, weight) {
+        return `(1 − ${fmt(weight)}) × ${fmt(first)} + ${fmt(weight)} × ${fmt(last)}`;
+    }
+    for (const [i, gap] of ["Small", "Substantial"].entries()) {
+        const tr = document.createElement("tr");
+        for (const value of [gap, trace.pass_by_gap[i].toFixed(5), trace.stress_by_gap[i].toFixed(5)]) {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.append(td);
+        }
+        el("traceCells").append(tr);
+        const anchors = trace.anchors[i];
+        const [startLow, startHigh, examLow, examHigh] = anchors.cram;
+        const start = (1 - m) * startLow + m * startHigh;
+        const exam = (1 - m) * examLow + m * examHigh;
+        line("anchorMath", `${gap} gap · P(pass | gap) ≈ ${blendTerms(anchors.pass[0], anchors.pass[1], u)} ≈ ${fmt(trace.pass_by_gap[i])}.`);
+        line("anchorMath", `Risk by exam time if scheduled on the first day of preparation = ${blendTerms(startLow, startHigh, m)} ≈ ${fmt(start)}. Risk if scheduled on exam day = ${blendTerms(examLow, examHigh, m)} ≈ ${fmt(exam)}. P(high cramming stress | gap) ≈ ${blendTerms(start, exam, u)} ≈ ${fmt(trace.stress_by_gap[i])}.`);
+    }
+    function weighted(label, terms, probability) {
+        return `${label} = (${small.toFixed(2)} × ${terms[0].toFixed(5)}) + (${large.toFixed(2)} × ${terms[1].toFixed(5)}) ≈ ${(small * terms[0]).toFixed(4)} + ${(large * terms[1]).toFixed(4)} ≈ ${probability.toFixed(4)} (${(100 * probability).toFixed(2)}%)`;
+    }
+    el("passMath").textContent = weighted("P(pass)", trace.pass_by_gap, row.p_pass);
+    el("stressMath").textContent = weighted("P(high cramming stress)", trace.stress_by_gap, row.p_stress);
+    el("euMath").textContent = `EU(${row.name}) = 10 × ${row.p_pass.toFixed(4)} − ${trace.penalty} × ${row.p_stress.toFixed(4)} ≈ ${row.eu.toFixed(4)}`;
+}
+
+
+// The guide shares the current planner tab’s session data.
+const saved = sessionStorage.getItem("studyPlan");
+if (saved) {
+    const plan = JSON.parse(saved);
+    const selector = el("traceAction");
+    plan.rows.forEach((row, i) => selector.add(new Option(row.name, String(i))));
+    selector.value = String(plan.best);
+    selector.onchange = () => showProbabilitySteps(plan.rows[Number(selector.value)], plan.days);
+    selector.onchange();
+    el("livePlan").hidden = false;
+}
+</script></body></html>
