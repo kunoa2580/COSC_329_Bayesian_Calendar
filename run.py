@@ -11,7 +11,7 @@ from backend import calendar_api
 from backend.server import serve
 
 
-def with_calendar(action):
+def with_calendar(action, log_level="info"):
     os.environ["PLANNER_TOKEN"] = secrets.token_hex(16)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -19,6 +19,8 @@ def with_calendar(action):
         config = folder / "radicale.ini"
         config.write_text(f"""[server]
 hosts = 127.0.0.1:5233
+[logging]
+level = {log_level}
 [auth]
 type = htpasswd
 htpasswd_filename = {folder / 'users'}
@@ -52,7 +54,7 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         if not __debug__:
             raise SystemExit("Run checks with Python assertions enabled.")
-        from tests.verify import check_stack
-        with_calendar(check_stack)
+        from tests.verify import check_model
+        check_model()
     else:
         with_calendar(serve)

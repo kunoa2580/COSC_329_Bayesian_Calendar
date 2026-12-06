@@ -29,7 +29,7 @@ Wait for “Study Planner is ready” and open [http://127.0.0.1:8787](http://12
 
 - **Stop** with Ctrl+C. Run `docker compose down` to remove the stopped container and its network.
 - **Start again** with `docker compose up`. Include `--build` after changing code or dependencies.
-- **Test** with `docker compose run --rm planner python run.py --check`. This uses a separate temporary calendar and leaves your running demo untouched.
+- **Test the model** with `docker compose run --rm planner python run.py --check`. This runs without starting a calendar.
 - **Reproduce the report** with `docker compose run --rm planner python -m tests.reproduce`. To keep the generated CSVs, omit `--rm`, give the container a name with `--name planner-results` before `planner`, then run `docker cp planner-results:/app/reproduced .` and `docker rm planner-results`.
 
 If port 8787 is busy, stop any other copy of the planner first. The image uses CPU inference and requires no GPU. Continue with the [demonstration](#demonstrate-a-decision-and-the-rest-day-fix) below.
@@ -66,17 +66,16 @@ No API key, personal calendar account or external dataset is required. If startu
 
 ## Demonstrate a decision and the rest-day fix
 
-1. Save an exam **14 days from today at 17:00**. Select the exam date as the planning day. Leave the exact start empty and use a fresh calendar.
-2. Load **Two hard** and select **Generate study plan**. The recommendation is light review of Bayes nets, 09:00–10:00, with expected utility 3.8880. Open **Model guide** to inspect the calculation.
-3. Choose **Apply to calendar** and open **Local calendar**. Check the review and exam entries.
-4. Return to **Current Topic Mastery**, load **All easy**, and generate and apply the new plan. The hourly review disappears. Rest appears above the grid, the hour is available again, and the exam stays in place.
-5. Try **Four hard**. Automatic scheduling gives five hours of study. With an exact start of 16:00, one hour of review fits. At 16:45, only rest fits. Use the comparison table to distinguish an unavailable action from a low score.
+1. Save an exam 14 days from today, late enough for all five actions to fit. Choose exam day for planning and leave the study start blank.
+2. Load **Two hard** and generate a plan. Light review wins with expected utility **3.8880**. Open **Model guide** to inspect the probabilities and calculation.
+3. Change to **Four hard**. Intensive study now has the highest expected utility. Compare the passing and stress estimates with the previous case.
+4. Load **All easy** and generate again. Rest day wins. Choose **Apply to calendar** and confirm that **Rest day** appears in **Local calendar**.
 
 ## Project and bug status
 
-The individual project implements the four concept ratings, Bayesian inference, five-action comparison, calendar availability check, booking and replanning. The original checks passed. The additional reproduction run checked 60 action calculations and read back eight calendar updates. See [test coverage](documentation/TESTING.md) for what was exercised automatically and what to inspect in the browser.
+The planner collects difficulty and mastery ratings for four topics, runs Bayesian inference, ranks five actions by expected utility and saves the selected action. The [model tests](documentation/TESTING.md) passed, including 25 reference scores, the stress rating grid and 60 action calculations across 12 scenarios.
 
-The rest-day scheduling issue is resolved in the supplied release. The tests confirm that rest replaces the previous timed entry and leaves the day available. No assertion failed in the recorded runs. Browser layout and operating-system-specific installation remain manual checks.
+The Rest Day fix is included. All five expected actions appeared in the local calendar when applied. This check covers saving the recommendation only. Exact times, durations, event replacement and conflict handling are outside its scope.
 
 The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again. Replanning a timed session that has already started is blocked. Automatic scheduling recomputes availability on apply, so check the saved result if the calendar changed after preview. The probabilities are illustrative estimates.
 
@@ -91,7 +90,7 @@ The first four rows implement the planner. The remaining files support installat
 | [model/](model/) | [bayesian.py](model/bayesian.py) defines the network, probability tables, inference and expected utility. [planning.py](model/planning.py) finds feasible times and chooses the action and focus topic. |
 | [backend/](backend/) | [server.py](backend/server.py) serves the interface, validates requests and connects the model to the calendar. [calendar_api.py](backend/calendar_api.py) reads and updates CalDAV events. |
 | [documentation/](documentation/) | The app serves the downloadable [model guide](documentation/MODEL.md) and shared [network diagram](documentation/bayes-net.svg). The [report](documentation/REPORT.md), [testing notes](documentation/TESTING.md) and [AI disclosure](documentation/AI-USAGE.md) support the submission and stay outside the image. |
-| [tests/](tests/) | [verify.py](tests/verify.py) checks calculations, constraints and calendar updates. [reproduce.py](tests/reproduce.py) regenerates the two reference tables in [tests/evidence/](tests/evidence/). These files support verification. |
+| [tests/](tests/) | [verify.py](tests/verify.py) checks the Bayesian model and utility calculations. [reproduce.py](tests/reproduce.py) regenerates the two reference tables in [tests/evidence/](tests/evidence/). These files support verification. |
 | [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [.dockerignore](.dockerignore) | Build the image, publish the local web port and limit the files sent to Docker. |
 | [scripts/Start.command](scripts/Start.command) | Optional Bash launcher for running directly with Python on macOS or Linux. |
 | [Docker workflow](.github/workflows/docker.yml) | GitHub Actions builds the image, checks the web routes and compares regenerated results with the reference tables. |
@@ -101,13 +100,13 @@ The three Python package directories contain `__init__.py` so Python resolves th
 
 ## Run the checks directly with Python
 
-Stop the local planner first. Keep Python assertions enabled.
+Keep Python assertions enabled. Only the reproduction command needs the local planner stopped.
 
 ```bash
 bash scripts/Start.command --check
 .venv/bin/python -m tests.reproduce
 ```
 
-For a manual installation, use the virtual environment’s Python to run `run.py --check` and `-m tests.reproduce`. The last command writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
+For a manual installation, use the virtual environment’s Python to run `run.py --check` and `-m tests.reproduce`. The first command checks only the model. The last command checks the model scenarios and calendar insertions, then writes fresh CSVs under `reproduced/` and leaves the submitted evidence untouched.
 
 To see the five difficulty examples without starting a calendar, run `python -m model.bayesian` in the virtual environment.
