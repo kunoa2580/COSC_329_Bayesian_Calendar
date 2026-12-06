@@ -17,7 +17,7 @@ code --new-window StudyPlanner-Docker
 
 ## Run with Docker Desktop
 
-Start Docker Desktop in Linux container mode. Open a terminal and run the following command in the folder containing `compose.yaml`. 
+Start Docker Desktop in Linux container mode. Open a terminal and run the following command in the folder containing `compose.yaml`.
 
 ```sh
 docker compose up --build
@@ -30,7 +30,7 @@ Wait for “Study Planner is ready” and open [http://127.0.0.1:8787](http://12
 - **Test the model** with `docker compose run --rm planner python run.py --check`. This runs without starting a calendar.
 - **Reproduce the report** with `docker compose run --rm planner python -m tests.reproduce`.
 
-Continue with the [demonstration]below.
+Continue with the [demonstration](#demonstrate-a-decision-and-the-rest-day-fix) below.
 
 ## Run directly with Python
 
@@ -73,9 +73,9 @@ No API key, personal calendar account or external dataset is required. Time zone
 
 The planner collects difficulty and mastery ratings for four topics, runs Bayesian inference, ranks five actions by expected utility and saves the selected action. The [model tests](documentation/TESTING.md) passed, including 25 reference scores, the stress rating grid and 60 action calculations across 12 scenarios.
 
-All five expected actions appeared in the local calendar when applied. 
+All five expected actions appeared in the local calendar when applied.
 
-The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again. 
+The application plans one day per exam at a time. It checks only its temporary local calendar. A browser refresh preserves saved events while the server runs, but the form may need to be filled again.
 
 ## Project layout and file requirements
 
@@ -93,7 +93,6 @@ The first four rows implement the planner. The remaining files support installat
 | [scripts/Start.command](scripts/Start.command) | Optional Bash launcher for running directly with Python on macOS or Linux. |
 | [Docker workflow](.github/workflows/docker.yml) | GitHub Actions builds the image, checks the web routes and compares regenerated results with the reference tables. |
 | [.gitignore](.gitignore) | Keeps local environments, caches and regenerated CSVs out of version control. |
-
 
 ## Run the checks directly with Python
 
