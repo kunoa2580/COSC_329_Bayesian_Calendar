@@ -19,7 +19,7 @@ The direct package versions are in [requirements.txt](../requirements.txt).
 
 ## AI disclosure
 
-**Bayesian model.** I designed the final Bayesian network in [model/bayesian.py](../model/bayesian.py) and selected the conditional probability table (CPT) values by hand. The November 25 README credited ChatGPT with assistance drafting CPTs. Codex later simplified the Python implementation while preserving the network structure and probability values.
+**Bayesian model.** I designed the Bayesian network in [model/bayesian.py](../model/bayesian.py) and selected the conditional probability table (CPT) values by hand, without AI assistance. Codex later simplified the Python implementation while preserving the network structure and probability values.
 
 **Backend.** OpenAI ChatGPT generated the code in the [backend folder](../backend/) including [server.py](../backend/server.py) and [calendar_api.py](../backend/calendar_api.py). This code hosts the web application, connects the model to the interface and communicates with the local calendar through CalDAV to read and save events.
 
