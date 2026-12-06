@@ -1,6 +1,7 @@
 """Small localhost UI. Calendar access lives in calendar_api; all inference is in model."""
 
 import json
+import os
 from datetime import date, datetime, time, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -12,7 +13,9 @@ from model import CONCEPTS, decide
 from planning import ZONE, choose_feasible, focus_topic, session_uid
 
 HERE = Path(__file__).resolve().parent
-ADDRESS = ("127.0.0.1", 8787)
+# Compose publishes the web port only on the host loopback interface.
+IN_CONTAINER = os.environ.get("PLANNER_CONTAINER") == "1"
+ADDRESS = ("0.0.0.0" if IN_CONTAINER else "127.0.0.1", 8787)
 
 
 def public_event(item):
@@ -156,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, kind, (HERE / filename).read_bytes())
 
     def do_POST(self):
-        if self.headers.get("Host") != "127.0.0.1:8787" or self.headers.get("Content-Type") != "application/json":
+        if self.headers.get("Host") not in ("127.0.0.1:8787", "localhost:8787") or self.headers.get("Content-Type") != "application/json":
             self.send_error(403)
             return
         try:
@@ -182,6 +185,7 @@ class Handler(BaseHTTPRequestHandler):
 def serve():
     with HTTPServer(ADDRESS, Handler) as server:
         print("Study Planner is ready at http://127.0.0.1:8787", flush=True)
-        import webbrowser
-        webbrowser.open("http://127.0.0.1:8787")
+        if not IN_CONTAINER:
+            import webbrowser
+            webbrowser.open("http://127.0.0.1:8787")
         server.serve_forever()

@@ -1,0 +1,25 @@
+name: Test Docker planner
+on:
+  push:
+    branches: [docker]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Check the published interface and calendar
+        run: |
+          curl --fail http://127.0.0.1:8787/ | grep 'Study Planner'
+          curl --fail -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8787/api/state
+          docker compose run --rm planner python run.py --check
+          docker compose run --rm planner python -c 'import subprocess, pathlib; subprocess.run(["python", "reproduce.py"], check=True); assert all(pathlib.Path("evidence", f).read_text() == pathlib.Path("reproduced", f).read_text() for f in ("decisions.csv", "calendar.csv"))'
+      - name: Show logs and stop
+        if: always()
+        run: |
+          docker compose logs
+          docker compose down

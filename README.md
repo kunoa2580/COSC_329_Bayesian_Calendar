@@ -6,7 +6,24 @@ Given an exam date, a student’s topic ratings and a free time window, the plan
 
 **Start with the [project report](REPORT.md)** for the design, results and discussion. The [model guide](MODEL.md) gives every probability table. The [test record](TESTING.md) lists the inputs, acceptance criteria and results. [Sources and AI assistance](AI-USAGE.md) documents attribution.
 
-## Run the project
+## Run with Docker Desktop
+
+Start Docker Desktop in Linux container mode. Open a terminal in the folder containing `compose.yaml`. Docker installs Python and the dependencies inside the image. The first build needs internet access and can take several minutes.
+
+```sh
+docker compose up --build
+```
+
+Wait for “Study Planner is ready” and open [http://127.0.0.1:8787](http://127.0.0.1:8787). Keep the terminal open. The planner and Radicale share one container. Only the web interface is published, on this computer. The calendar starts empty each time.
+
+- **Stop** with Ctrl+C. Run `docker compose down` to remove the stopped container and its network.
+- **Start again** with `docker compose up`. Include `--build` after changing code or dependencies.
+- **Test** with `docker compose run --rm planner python run.py --check`. This uses a separate temporary calendar and leaves your running demo untouched.
+- **Reproduce the report** with `docker compose run --rm planner python reproduce.py`. To keep the generated CSVs, omit `--rm`, give the container a name with `--name planner-results` before `planner`, then run `docker cp planner-results:/app/reproduced .` and `docker rm planner-results`.
+
+If port 8787 is busy, stop any other copy of the planner first. The image uses CPU inference and requires no GPU. Continue with the [demonstration](#demonstrate-a-decision-and-the-rest-day-fix) below.
+
+## Run directly with Python
 
 Clone the [repository](https://github.com/kunoa2580/COSC_329_Bayesian_Calendar) or extract its ZIP. Open a terminal in the directory containing `run.py`. Use a writable folder, Python 3 with virtual environment support, a browser and internet access for the first package installation. Python 3.11 is a suitable starting point. The recorded tests used Python 3.12 on Linux.
 

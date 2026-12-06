@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!requirements.txt
+!*.py
+!*.html
+!*.js
+!*.css
+!MODEL.md
+!bayes-net.svg
+!evidence/
+!evidence/*.csv
